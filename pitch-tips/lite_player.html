@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pitcher Dossier (Lite Showcase) — Preflight Computer Vision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;650;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css?v=20260901p11" />
+    <link rel="stylesheet" href="css/lite.css?v=20260901p11" />
+      <script src="js/auth.js?v=20260901p11"></script>
+  </head>
+  <body data-page="lite_player">
+    <div class="lang-toolbar-wrap">
+      <div class="wrap lang-toolbar">
+        <div class="lang-toolbar-left">
+          <span class="globe-icon">🌐</span>
+          <span data-i18n="lang_toolbar_label">Language / 言語 / 언어 / Idioma / 語言:</span>
+        </div>
+        <div class="lang-btn-group" id="lite-lang-switcher">
+          <button type="button" class="lang-btn active" data-lang="en">
+            <span class="flag">🇺🇸</span> <span>English</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="ja">
+            <span class="flag">🇯🇵</span> <span>日本語</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="ko">
+            <span class="flag">🇰🇷</span> <span>한국어</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="es">
+            <span class="flag">🇲🇽 🇩🇴</span> <span>Español</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="zh-TW">
+            <span class="flag">🇹🇼</span> <span>繁體中文</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="lite.html">
+          <strong>Preflight</strong>
+          <em>Computer Vision · Lite Showcase</em>
+        </a>
+        <nav class="nav">
+          <a href="lite.html">Overview</a>
+          <a href="lite_teams.html">Coverage Board</a>
+          <a href="lite_board.html">Ranked Leads</a>
+          <a href="lite_pricing.html">Pricing &amp; Access</a>
+          <a href="lite_methodology.html">Architecture &amp; CV</a>
+          <a href="#" class="lite-nav-cta trigger-pilot-modal">Request Pilot Access</a>
+        </nav>
+      </header>
+
+      <section class="section">
+        <p class="lede"><a id="back-team" href="lite_teams.html">← Organization</a></p>
+        <div class="eyebrow">Scouting Dossier · Computer Vision Tracking</div>
+        <h2 id="player-title">Pitcher</h2>
+        <p class="lede" id="player-lede"></p>
+
+        <!-- UNLOCKED SHOWCASE SECTION -->
+        <div id="lite-unlocked-section">
+          <div class="callout" style="border-left: 3px solid var(--good); background: #0f1c19; margin: 1.25rem 0;">
+            <p style="margin: 0; font-size: 0.88rem; color: var(--text); line-height: 1.55;">
+              <strong style="color: var(--good);">★ Unlocked Mechanical Telemetry Dossier:</strong> This pitcher's biomechanical variance metrics, holdout validation scores, and pre-release tracking telemetry are completely unlocked for public demonstration.
+            </p>
+          </div>
+
+          <!-- Mechanical Telemetry Summary Cards -->
+          <div class="panel" style="margin-top: 1.25rem;">
+            <div class="eyebrow" style="color: var(--accent);">Biomechanical Telemetry &amp; Detection Summary</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-top: 0.75rem;">
+              <div style="background: var(--bg-elev); padding: 0.85rem 1rem; border-radius: 4px; border-left: 3px solid var(--good);">
+                <div style="font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;">Holdout Precision</div>
+                <div id="telemetry-holdout" style="font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: #fff; margin-top: 0.2rem;">≥75.0%</div>
+                <div style="font-size: 0.75rem; color: var(--good); margin-top: 0.15rem;">Out-of-sample validated</div>
+              </div>
+              <div style="background: var(--bg-elev); padding: 0.85rem 1rem; border-radius: 4px; border-left: 3px solid #3d8bfd;">
+                <div style="font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;">Avg. Difference</div>
+                <div id="telemetry-effect" style="font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: #fff; margin-top: 0.2rem;">+5.0 in</div>
+                <div style="font-size: 0.75rem; color: #3d8bfd; margin-top: 0.15rem;">Average inches of difference</div>
+              </div>
+              <div style="background: var(--bg-elev); padding: 0.85rem 1rem; border-radius: 4px; border-left: 3px solid var(--accent);">
+                <div style="font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;">Pitches Modeled</div>
+                <div id="telemetry-sample" style="font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: #fff; margin-top: 0.2rem;">75 Pitches</div>
+                <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem;">Broadcast CF PoC</div>
+              </div>
+              <div style="background: var(--bg-elev); padding: 0.85rem 1rem; border-radius: 4px; border-left: 3px solid var(--warn);">
+                <div style="font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;">Seconds Before Release</div>
+                <div id="telemetry-seconds" style="font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: #fff; margin-top: 0.2rem;">0.28s</div>
+                <div style="font-size: 0.75rem; color: var(--warn); margin-top: 0.15rem;">Tell window timing</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detection Stage & Independent Scrubber -->
+          <div class="detection-stage" id="unlocked-detection-stage" style="margin-top: 1.5rem;" aria-label="Independent Computer Vision Delivery Compare">
+            <div class="sync-stage-header">
+              <div class="eyebrow" style="color: var(--accent); margin-bottom: 0.25rem;">CV · Independent Delivery Compare</div>
+              <p class="sync-stage-subtitle">
+                Independent Delivery Compare: Scrub each pitch clip on its own timeline. Select a mechanical tell to load both videos at their per-clip apex timestamps — then scrub either pane freely to inspect the tell window.
+              </p>
+            </div>
+
+            <!-- Mechanical Tell Selector Dropdown & Quick-Pick Buttons -->
+            <div class="sync-tell-selector-bar">
+              <div class="sync-dropdown-group">
+                <label for="sync-tip-dropdown" class="sync-dropdown-label">
+                  <span class="sync-icon">🎯</span> Select Mechanical Tell to Compare:
+                </label>
+                <select id="sync-tip-dropdown" class="sync-tip-dropdown" aria-label="Select mechanical tell to load delivery clips"></select>
+              </div>
+              <div class="sync-quick-pills" id="sync-quick-pills"></div>
+            </div>
+
+            <!-- Body-Part Focus Banner -->
+            <div id="sync-focus-banner" class="sync-focus-banner">
+              <div class="sync-focus-top">
+                <div class="sync-focus-target">
+                  <span class="sync-focus-label">🎯 Focus Target:</span>
+                  <strong id="sync-target-body-part" class="sync-focus-value">—</strong>
+                  <span id="sync-separation-badge" class="badge hot">+5.0 in</span>
+                </div>
+                <div class="sync-pitch-contrast-badge" id="sync-pitch-contrast">
+                  PITCH A vs PITCH B
+                </div>
+              </div>
+              <div class="sync-focus-desc" id="sync-focus-desc">
+                <span class="sync-diff-label">🔍 Observed Discrepancy:</span>
+                <span id="sync-difference-text" class="sync-diff-text">—</span>
+              </div>
+              <div class="sync-meta-ribbon">
+                <div class="sync-meta-item">
+                  <span class="sync-meta-k">⏱ Tell Anchor Window:</span>
+                  <span class="sync-meta-v" id="sync-meta-window">t = -0.38s (Set Position)</span>
+                </div>
+                <div class="sync-meta-item">
+                  <span class="sync-meta-k">📹 Angle / Source:</span>
+                  <span class="sync-meta-v" id="sync-meta-angle">Broadcast Center-Field (CF)</span>
+                </div>
+                <div class="sync-meta-item">
+                  <span class="sync-meta-k">📊 Model Sample:</span>
+                  <span class="sync-meta-v" id="sync-meta-sample">n=243 pitches · Zero Leakage</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual Video / Telemetry Compare Stage -->
+            <div class="sync-compare-stage" id="sync-compare-stage">
+              <div class="sync-pane-wrapper">
+                <!-- PANE A (Pitch A) -->
+                <div class="sync-pane" id="sync-pane-a">
+                  <div class="sync-pane-header">
+                    <div class="sync-pane-pitch-info">
+                      <span class="sync-pane-tag a-tag">PITCH A</span>
+                      <strong id="sync-label-a" class="sync-pane-title">FASTBALL (FF)</strong>
+                    </div>
+                    <div class="sync-time-readout" id="sync-time-readout-a">
+                      <span id="sync-apex-label-a" class="sync-apex-hint">Apex: 0:02.1</span>
+                      <span class="sync-time-dot"></span>
+                      <span id="sync-time-a">0:02.40s</span>
+                    </div>
+                  </div>
+
+                  <div class="sync-media-box" id="sync-media-box-a">
+                    <video id="sync-video-a" playsinline muted preload="auto" class="sync-video-element"></video>
+                    <img id="sync-img-a" alt="Pitch A delivery still" class="sync-img-element" style="display:none;" />
+                    <canvas id="sync-canvas-a" class="sync-canvas-element" width="640" height="360"></canvas>
+                  </div>
+
+                  <div class="sync-pane-scrub">
+                    <div class="sync-slider-track-wrap">
+                      <div class="sync-slider-progress" id="sync-slider-progress-a" style="width: 50%;"></div>
+                      <input type="range" class="sync-scrub-slider" id="sync-scrub-slider-a" min="0" max="100" step="0.1" value="50" aria-label="Video A delivery scrubber" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PANE B (Pitch B) -->
+                <div class="sync-pane" id="sync-pane-b">
+                  <div class="sync-pane-header">
+                    <div class="sync-pane-pitch-info">
+                      <span class="sync-pane-tag b-tag">PITCH B</span>
+                      <strong id="sync-label-b" class="sync-pane-title">SECONDARY (SL / CH)</strong>
+                    </div>
+                    <div class="sync-time-readout" id="sync-time-readout-b">
+                      <span id="sync-apex-label-b" class="sync-apex-hint">Apex: 0:01.8</span>
+                      <span class="sync-time-dot"></span>
+                      <span id="sync-time-b">0:02.10s</span>
+                    </div>
+                  </div>
+
+                  <div class="sync-media-box" id="sync-media-box-b">
+                    <video id="sync-video-b" playsinline muted preload="auto" class="sync-video-element"></video>
+                    <img id="sync-img-b" alt="Pitch B delivery still" class="sync-img-element" style="display:none;" />
+                    <canvas id="sync-canvas-b" class="sync-canvas-element" width="640" height="360"></canvas>
+                  </div>
+
+                  <div class="sync-pane-scrub">
+                    <div class="sync-slider-track-wrap">
+                      <div class="sync-slider-progress" id="sync-slider-progress-b" style="width: 50%;"></div>
+                      <input type="range" class="sync-scrub-slider" id="sync-scrub-slider-b" min="0" max="100" step="0.1" value="50" aria-label="Video B delivery scrubber" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <p class="sync-manual-hint">Tip stills lock to the cue phase (pitch type × filter). Scrub marks each pane’s apex key frame; video remains available when stills are not published.</p>
+            </div>
+          </div>
+
+          <div class="controls" style="margin-top: 1.5rem">
+            <label class="field"
+              >Future Camera Angle(s) Available
+              <select id="angle-select"></select>
+            </label>
+            <label class="field"
+              >Game Filters
+              <select id="context-select"></select>
+            </label>
+          </div>
+
+          <div class="panel" style="margin-top: 1.5rem">
+            <h3>Top Measurable Mechanical Indicators (Ranked Leads)</h3>
+            <p class="note">
+              Physical differences detected across pre-release delivery windows (set position, leg lift initiation, hand depth, and timing).
+            </p>
+            <div class="table-wrap" style="margin-bottom: 1.5rem;">
+              <table class="table ranked-leads-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Mechanical Indicator / Contrast</th>
+                    <th>Target Body Part</th>
+                    <th>Visual Tell (What to Spot)</th>
+                    <th>Signal</th>
+                    <th>Avg. Diff / Timing</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="leads-tbody">
+                  <tr><td colspan="7" style="text-align:center;padding:1rem;color:var(--muted);">Loading ranked mechanical indicators…</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="player-tips" class="tip-list"></div>
+          </div>
+
+          <div class="panel" id="situation-coverage-panel" style="margin-top: 1.5rem">
+            <h3>Game Situation &amp; Pitch Arsenal Breakdown</h3>
+            <p class="note" id="situation-coverage-note"></p>
+
+            <div class="signal-floor-explainer-card">
+              <div class="signal-floor-explainer-header">
+                <span class="signal-floor-badge-icon">ℹ️</span>
+                <strong>What "Signal Floor (e.g. 2 of 5)" Means</strong>
+              </div>
+              <p class="signal-floor-explainer-text">
+                The <strong>Signal Floor</strong> measures how many pitches in the arsenal exhibit physical mechanical separation that is statistically distinct from random delivery jitter (clearing &ge;75% empirical discrimination). For example, <em>"2 of 5"</em> means 2 pitches in his 5-pitch mix (e.g., Fastball and Changeup) can be isolated with high physical certainty before release.
+              </p>
+            </div>
+
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Situation</th>
+                    <th>Pitches Scored</th>
+                    <th>Signal Floor <span class="th-info-tooltip" title="Number of pitch types in arsenal clearing &ge;75% mechanical separation floor">ⓘ</span></th>
+                    <th>Discernable Pitches</th>
+                  </tr>
+                </thead>
+                <tbody id="situation-coverage-body">
+                  <tr>
+                    <td style="font-weight:600; color:#e2e8f0;">Overall / All Game Situations</td>
+                    <td style="font-family:var(--mono); color:#94a3b8;">328</td>
+                    <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">2 OF 5</span></td>
+                    <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI, CU</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:#e2e8f0;">Bases Empty, RHH up</td>
+                    <td style="font-family:var(--mono); color:#94a3b8;">134</td>
+                    <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">2 OF 5</span></td>
+                    <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI, CU</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:#e2e8f0;">Bases Empty, LHH up</td>
+                    <td style="font-family:var(--mono); color:#94a3b8;">86</td>
+                    <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                    <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">CU</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:#e2e8f0;">Runner on 1st, RHH up</td>
+                    <td style="font-family:var(--mono); color:#94a3b8;">56</td>
+                    <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                    <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:#e2e8f0;">Runner on 1st, LHH up</td>
+                    <td style="font-family:var(--mono); color:#94a3b8;">42</td>
+                    <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                    <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">CH</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:#e2e8f0;">Runner on 2nd / RISP, RHH up</td>
+                    <td style="font-family:var(--mono); color:#94a3b8;">64</td>
+                    <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">2 OF 5</span></td>
+                    <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI, CU</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:#e2e8f0;">Runner on 2nd / RISP, LHH up</td>
+                    <td style="font-family:var(--mono); color:#94a3b8;">48</td>
+                    <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                    <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">CU</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:#e2e8f0;">Two Outs / High Leverage</td>
+                    <td style="font-family:var(--mono); color:#94a3b8;">72</td>
+                    <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                    <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel" id="catcher-signals-panel" style="margin-top: 1.5rem" hidden>
+            <h3>Catcher Battery Setup Telemetry</h3>
+            <p class="note">Pre-pitch target drift, setup crouch depth, stance width, and glove motion dynamics isolated from broadcast CF.</p>
+            <div id="player-catcher-tips" class="tip-list"></div>
+          </div>
+        </div>
+
+        <!-- LOCKED ENTERPRISE SECTION -->
+        <div id="lite-lock-section" hidden>
+          <div class="lite-lock-overlay">
+            <div class="lite-lock-icon">🔒</div>
+            <h3 class="lite-lock-title">Enterprise Scouting Access Required</h3>
+            <p class="lite-lock-desc">
+              Biomechanical coordinate tracking, pre-release delivery comparison stills, and holdout-validated mechanical indicators for <strong id="locked-player-name">this pitcher</strong> (<span id="locked-player-team"></span>) are restricted to advance scouting pilots across MLB, NPB, KBO, CPBL, LMB, and Winter Leagues.
+            </p>
+            <ul class="lite-lock-bullets">
+              <li>Full 30+ anatomical landmark coordinate tracking</li>
+              <li>Multi-game holdout validation curves (FDR &alpha;=0.10)</li>
+              <li>Pre-release delivery compare stills across pitch mix</li>
+              <li>Situation &amp; count-specific mechanical variance breakdowns</li>
+            </ul>
+            <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+              <button type="button" class="lite-btn-primary trigger-pilot-modal" id="request-pilot-btn">
+                Request Pilot Access for This Arm →
+              </button>
+              <a href="lite_player.html?id=eduardo_rodriguez" class="lite-btn-secondary">
+                View Unlocked Showcase: Eduardo Rodriguez
+              </a>
+              <a href="lite_player.html?id=webb" class="lite-btn-secondary">
+                View Unlocked Showcase: Logan Webb
+              </a>
+            </div>
+          </div>
+
+          <!-- Blurred Background Preview -->
+          <div class="lite-blurred-preview" aria-hidden="true">
+            <div class="detection-stage">
+              <div class="video-shell" style="height: 240px; background: #121a22; display: flex; align-items: center; justify-content: center;">
+                <span style="color: var(--muted);">Pre-Release Landmark Tracking &amp; Delivery Compare (Restricted)</span>
+              </div>
+            </div>
+            <div class="panel" style="margin-top: 1rem;">
+              <div class="tip" style="margin-bottom: 0.75rem;">
+                <h4>Glove Height At Leg Lift · Breaking Ball vs Fastball</h4>
+                <div class="meta"><span class="badge hot">88% Signal</span><span class="badge ok">4.2× Floor</span></div>
+                <p>Observed variance: carries glove higher on breaking balls prior to hand separation...</p>
+              </div>
+              <div class="tip">
+                <h4>Torso Posture &amp; Forward Lean · Offspeed vs Hard</h4>
+                <div class="meta"><span class="badge hot">81% Signal</span><span class="badge ok">3.8× Floor</span></div>
+                <p>Observed variance: forward trunk tilt initiates earlier during stride phase...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="boot-fail" class="note" hidden>Unable to load pitcher dossier data.</p>
+      </section>
+
+      <footer class="footer">
+        <strong>Colby Morris · Preflight Computer Vision (Lite Showcase)</strong>
+        <span>Confidential MLB Advance Scouting &amp; Pitch Anticipation Platform.</span>
+      </footer>
+    </div>
+
+    <!-- Pilot Request Modal -->
+    <div class="lite-modal-backdrop" id="pilot-modal-backdrop">
+      <div class="lite-modal" id="pilot-modal">
+        <button type="button" class="lite-modal-close" id="pilot-modal-close">&times;</button>
+        <div class="eyebrow" style="margin-bottom:0.4rem; color:var(--accent);">Preflight Pilot Outreach</div>
+        <h3 id="pilot-modal-title">Request Enterprise Pilot Access</h3>
+        <p class="sub">
+          Connect your club's video coordinators, advance scouts, and analytics staff to Preflight's full-roster pitch anticipation models and 4K multi-angle ingestion pipeline across MLB/MiLB, NPB (Japan), KBO (Korea), CPBL (Taiwan), Mexican League (LMB), Winter Leagues (LIDOM / LMP / LVBP), and NCAA.
+        </p>
+
+        <div class="features-list">
+          <div>✓ Full team rosters &amp; bullpens across MLB, NPB, KBO, CPBL, LMB, and Winter Leagues</div>
+          <div>✓ In-stadium multi-angle video integration (Synergy, high-home, dugout 4K60, Hawk-Eye)</div>
+          <div>✓ Rigorous FDR &alpha;=0.10 holdout validation (zero post-release leakage)</div>
+          <div>✓ Custom pre-series opponent advance scouting dossiers &amp; mechanical variance briefs</div>
+        </div>
+
+        <form id="pilot-modal-form">
+          <div class="form-group">
+            <label for="pilot-name">Full Name *</label>
+            <input type="text" id="pilot-name" required placeholder="e.g. Alex Campbell" />
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-org">Organization / Club *</label>
+            <input type="text" id="pilot-org" required placeholder="e.g. SF Giants / NPB / KBO / LMB Front Office / NCAA" />
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-email">Work / Official Email *</label>
+            <input type="email" id="pilot-email" required placeholder="e.g. acampbell@sfgiants.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-level">Level / Division *</label>
+            <select id="pilot-level">
+              <option value="NCAA Division I (Power Conference)">NCAA Division I (Power Conference - SEC, ACC, Big 12, Big Ten)</option>
+              <option value="NCAA Division I (Mid-Major)">NCAA Division I (Mid-Major)</option>
+              <option value="NCAA Division II / III / NAIA / JUCO">NCAA Division II / III / NAIA / JUCO</option>
+              <option value="MLB / MiLB (North America)">MLB / MiLB (North America)</option>
+              <option value="NPB (Japan Nippon Professional Baseball)">NPB (Japan Nippon Professional Baseball)</option>
+              <option value="KBO (Korea Baseball Organization)">KBO (Korea Baseball Organization)</option>
+              <option value="CPBL (Chinese Professional Baseball League)">CPBL (Chinese Professional Baseball League)</option>
+              <option value="Mexican League (LMB) &amp; Winter Leagues (LIDOM / LMP / LVBP)">Mexican League (LMB) &amp; Winter Leagues (LIDOM / LMP / LVBP)</option>
+              <option value="Independent / Player Development Facility">Independent / Player Development Facility</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-tier">Tier of Interest *</label>
+            <select id="pilot-tier">
+              <option value="Pro / Enterprise Deployment (MLB / NPB / KBO / CPBL / Winter Leagues)">Pro / Enterprise Deployment (MLB / NPB / KBO / CPBL / Winter Leagues)</option>
+              <option value="College Tier 1: Standard Team License">College Tier 1: Standard Team License</option>
+              <option value="College Tier 2: Conference Exclusivity Premium">College Tier 2: Conference Exclusivity Premium ("Monopolize Your Conference")</option>
+              <option value="College Tier 3: National Monopoly Sole Contract">College Tier 3: National Monopoly Sole Contract</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-notes">Target Pitchers / Scope of Interest</label>
+            <textarea id="pilot-notes" rows="3" placeholder="Specify any specific arms, league/division focus, or multi-angle video feeds..."></textarea>
+          </div>
+
+          <div class="lite-modal-actions">
+            <button type="submit" class="lite-btn-primary">Submit Pilot Request →</button>
+            <a href="https://twitter.com/colbymorris08" target="_blank" rel="noopener" class="lite-btn-secondary">Direct Twitter / X DM</a>
+          </div>
+        </form>
+
+        <div class="lite-success-message" id="pilot-modal-success">
+          <strong>Thank you for your interest.</strong> Your default email client has been prepared with your pilot request details. We will reach out shortly with onboarding instructions and custom club demo access.
+        </div>
+      </div>
+    </div>
+
+    <script src="js/i18n.js?v=20260901p11"></script>
+    <script src="js/lite_app.js?v=20260910nopc1"></script>
+  </body>
+</html>

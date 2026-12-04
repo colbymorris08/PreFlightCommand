@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CPBL Portal — Preflight Computer Vision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;650;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css?v=20261027cpbl1" />
+    <script src="js/auth.js?v=20261027cpbl1"></script>
+    <script src="js/cpbl_auth.js?v=20261027cpbl1"></script>
+    <style>
+      .cpbl-hero-half {
+        max-width: 720px;
+        margin: 0 auto 1.5rem;
+      }
+      .cpbl-translate-wrap {
+        display: flex;
+        justify-content: center;
+        margin: 1.75rem 0 2.25rem;
+      }
+      .cpbl-translate-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        width: min(100%, 560px);
+        padding: 1.15rem 1.5rem;
+        font-size: 1.2rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: #0b1220;
+        background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+        border: 2px solid #22c55e;
+        border-radius: 12px;
+        box-shadow: 0 10px 28px rgba(34, 197, 94, 0.28);
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .cpbl-translate-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 32px rgba(34, 197, 94, 0.38);
+      }
+      .cpbl-translate-btn .flag {
+        font-size: 1.75rem;
+        line-height: 1;
+      }
+      .cpbl-arm-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+      }
+      .cpbl-arm-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+      .cpbl-arm-card a.btn {
+        margin-top: auto;
+        text-align: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body data-page="cpbl">
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="cpbl.html">
+          <strong>Preflight</strong>
+          <em>CPBL 🇹🇼</em>
+        </a>
+        <nav class="nav">
+          <a href="cpbl.html" aria-current="page">CPBL Portal</a>
+          <a href="teams.html">Coverage Board</a>
+          <a href="index.html">Full Site</a>
+        </nav>
+      </header>
+
+      <section class="hero cpbl-hero-half">
+        <div class="eyebrow" data-i18n="cpbl_portal_eyebrow">CPBL Portal · Dedicated Access</div>
+        <h1 data-i18n="cpbl_portal_h1">Computer Vision Pitch Tipping &amp; Mechanical Variation — CPBL</h1>
+        <p data-i18n="cpbl_portal_desc">
+          Preflight tracks pre-release landmarks on broadcast video to surface glove set, forearm, torso, and tempo differences before ball release — built for advance scouting and pitching development.
+        </p>
+        <div style="background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.28); border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.9rem; line-height: 1.55;">
+          <div style="margin-bottom: 0.35rem;">
+            <strong style="color: var(--good);" data-i18n="cpbl_portal_cov_lbl">CPBL Coverage:</strong>
+            <span data-i18n="cpbl_portal_cov_val"> Uni-President Lions showcase arms with public CPBL TV CF tips.</span>
+          </div>
+          <div>
+            <strong style="color: var(--accent);" data-i18n="hero_cov_cap_lbl">Full Pipeline Capabilities:</strong>
+            <span data-i18n="hero_cov_cap_val"> Full-scale pipeline capabilities to track and model your entire respective league—MLB (all 30 clubs), NCAA Division I College Baseball, NPB (Japan), KBO (Korea), CPBL (Taiwan), Mexico (LMB), and Winter Leagues directly from Synergy, TrackMan, or stadium video feeds.</span>
+          </div>
+        </div>
+        <aside class="hero-meta" aria-label="Product facts" style="margin-top: 1rem;">
+          <div><span data-i18n="meta_domain_label">Domain</span><strong data-i18n="meta_domain_val">Computer Vision PoC</strong></div>
+          <div><span data-i18n="meta_feed_label">Baseline Feed</span><strong data-i18n="cpbl_portal_feed">1080p60 CPBL TV CF</strong></div>
+          <div><span data-i18n="meta_window_label">Actionable Window</span><strong data-i18n="meta_window_val">Set → Hand Break (0s leak)</strong></div>
+          <div><span data-i18n="meta_scope_label">Detection</span><strong data-i18n="meta_scope_val">Glove, Posture, Forearm, Timing</strong></div>
+        </aside>
+      </section>
+
+      <div class="cpbl-translate-wrap">
+        <button type="button" class="cpbl-translate-btn" id="cpbl-translate-zh" aria-label="Translate to Chinese (Taiwan)">
+          <span class="flag" aria-hidden="true">🇹🇼</span>
+          <span data-i18n="cpbl_translate_btn">翻譯成中文 · Translate to Chinese</span>
+        </button>
+      </div>
+
+      <section class="section">
+        <div class="eyebrow" data-i18n="cpbl_arms_eyebrow">CPBL Showcase Arms</div>
+        <h2 data-i18n="cpbl_arms_h2">Open Individual Dossiers</h2>
+        <p class="lede" data-i18n="cpbl_arms_lede">
+          After portal unlock, these pitcher pages are accessible without the main Preflight site password.
+        </p>
+        <div class="cpbl-arm-grid">
+          <article class="cpbl-arm-card">
+            <span class="badge" style="background:rgba(34,197,94,0.15);color:#22c55e;font-weight:700;width:fit-content;">CPBL 🇹🇼</span>
+            <h3 style="margin:0;" data-i18n="showcase_card_gulin_title">Gu Lin Ruei-Yang · Uni-Lions</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--muted);">
+              At set, glove higher on FB (chin-level) than on CU (mid-chest).
+            </p>
+            <a class="btn" href="player.html?id=gu_lin_ruei_yang" data-i18n="showcase_card_gulin_btn">View CPBL Breakdown →</a>
+          </article>
+          <article class="cpbl-arm-card">
+            <span class="badge" style="background:rgba(34,197,94,0.15);color:#22c55e;font-weight:700;width:fit-content;">CPBL 🇹🇼</span>
+            <h3 style="margin:0;">Chih-Wei Hu · Uni-Lions</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--muted);">
+              At lift, glove height higher on FB than on CH/SL (elevated vs tucked).
+            </p>
+            <a class="btn" href="player.html?id=chih_wei_hu">View CPBL Breakdown →</a>
+          </article>
+          <article class="cpbl-arm-card">
+            <span class="badge" style="background:rgba(34,197,94,0.15);color:#22c55e;font-weight:700;width:fit-content;">CPBL 🇹🇼</span>
+            <h3 style="margin:0;">Kai-Wei Lin · Wei Chuan Dragons</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--muted);">
+              At set, glove wider off the hip on ST; tighter center-chest on FB.
+            </p>
+            <a class="btn" href="player.html?id=kai_wei_lin">View CPBL Breakdown →</a>
+          </article>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <strong>Colby Morris · Preflight Computer Vision</strong>
+        <span>CPBL portal · dedicated credentials</span>
+      </footer>
+    </div>
+    <script src="js/i18n.js?v=20261027cpbl1"></script>
+    <script>
+      (function () {
+        const btn = document.getElementById("cpbl-translate-zh");
+        btn?.addEventListener("click", () => {
+          if (window.PreflightI18n && typeof window.PreflightI18n.setLanguage === "function") {
+            window.PreflightI18n.setLanguage("zh-TW");
+          }
+          btn.querySelector("[data-i18n]")?.setAttribute("data-i18n", "cpbl_translate_btn_done");
+          if (window.PreflightI18n) window.PreflightI18n.setLanguage("zh-TW");
+        });
+      })();
+    </script>
+  </body>
+</html>

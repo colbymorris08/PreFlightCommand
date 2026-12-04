@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Preflight Command — Mitt Target vs Location</title>
+    <meta
+      name="description"
+      content="Preflight Command: mitt target vs pitch location, filterable by outing and pitch type."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/command.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="top">
+        <div class="brand">
+          <strong>Preflight</strong>
+          <em>Command</em>
+        </div>
+        <p class="lede">
+          Mitt target vs actual location — pitcher view. Average mitt and ball stay on the plot;
+          click any pitch marker for details and video.
+        </p>
+      </header>
+
+      <section class="player-bar" id="player-bar">
+        <div class="player-bar-main">
+          <div class="eyebrow">2026 season</div>
+          <label class="player-select-label" for="player-select">Pitcher</label>
+          <select id="player-select" class="player-select" aria-label="Select pitcher">
+            <option value="yamamoto">Yoshinobu Yamamoto</option>
+            <option value="woo">Bryan Woo</option>
+          </select>
+          <h1 id="pitcher-name">Loading…</h1>
+          <p class="meta" id="pitcher-meta"></p>
+        </div>
+        <div class="source-pill" id="source-pill">Preflight Command · mitt vs location</div>
+      </section>
+
+      <div class="layout">
+        <main class="panel viz-panel">
+          <div class="panel-head">
+            <h2><span class="num">∑</span> Average target vs location</h2>
+            <p class="hint">
+              Mitt = average target · Ball = average plate location (real
+              means). Avg |d| is mean absolute miss; net vector can cancel —
+              filter key outcomes to see directional miss. Click a marker for
+              details.
+            </p>
+          </div>
+          <div class="chart-wrap" id="chart-wrap">
+            <canvas id="chart" width="520" height="480" aria-label="Command chart pitcher view"></canvas>
+            <img
+              id="glove"
+              class="marker marker--glove"
+              src="assets/catcher_glove.png"
+              alt="Average mitt target"
+              draggable="false"
+            />
+            <img
+              id="ball"
+              class="marker marker--ball"
+              src="assets/baseball.png"
+              alt="Average pitch location"
+              draggable="false"
+            />
+            <div class="chart-labels">
+              <span>Your left · RHB</span>
+              <span>Your right · LHB</span>
+            </div>
+          </div>
+          <p class="scale-caption" id="scale-caption">
+            Icons to scale · mitt 9.5″ face · ball 2.9″ (mitt: adult 33.5″ circ.; ball: 9–9.25″ circ. ÷ π)
+          </p>
+          <div class="miss-row" id="miss-row">Avg miss: <strong>—</strong></div>
+
+          <div class="key-panel" aria-label="Pitch marker key">
+            <div class="key-title-row">
+              <div class="key-title">Pitch key · click to filter</div>
+              <div class="filter-actions">
+                <button type="button" class="linkish" id="results-all">All</button>
+                <button type="button" class="linkish" id="results-none">None</button>
+              </div>
+            </div>
+            <div class="key-grid" id="pitch-key">
+              <div class="key-col">
+                <div class="key-heading">X · Swing</div>
+                <button type="button" class="key-item is-active" data-result="whiff" aria-pressed="true">
+                  <span class="key-mark key-x key-x--whiff" aria-hidden="true"></span> Red X · Whiff
+                </button>
+                <button type="button" class="key-item is-active" data-result="hit" aria-pressed="true">
+                  <span class="key-mark key-x key-x--hit" aria-hidden="true"></span> Green X · Hit
+                </button>
+                <button type="button" class="key-item is-active" data-result="out" aria-pressed="true">
+                  <span class="key-mark key-x key-x--out" aria-hidden="true"></span> Blue X · Out
+                </button>
+                <button type="button" class="key-item is-active" data-result="foul" aria-pressed="true">
+                  <span class="key-mark key-x key-x--foul" aria-hidden="true"></span> Amber X · Foul
+                </button>
+              </div>
+              <div class="key-col">
+                <div class="key-heading">Dot · Take</div>
+                <button type="button" class="key-item is-active" data-result="ball" aria-pressed="true">
+                  <span class="key-mark key-dot key-dot--ball" aria-hidden="true"></span> Blue · Ball
+                </button>
+                <button type="button" class="key-item is-active" data-result="called_strike" aria-pressed="true">
+                  <span class="key-mark key-dot key-dot--strike" aria-hidden="true"></span> Red · Called strike
+                </button>
+              </div>
+              <div class="key-col">
+                <div class="key-heading">Averages</div>
+                <div class="key-item key-item--static"><img class="key-img" src="assets/catcher_glove.png" alt="" /> Mitt · avg target</div>
+                <div class="key-item key-item--static"><img class="key-img key-img--ball" src="assets/baseball.png" alt="" /> Ball · avg location</div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <aside class="panel side-panel">
+          <div class="panel-head">
+            <h2><span class="num">1</span> Filters</h2>
+            <p class="hint">Toggle outings and pitch types. Empty selection keeps averages on the plot.</p>
+          </div>
+
+          <div class="seg" role="group" aria-label="Aggregate mode">
+            <button type="button" class="seg-btn is-active" data-mode="selection">Selection</button>
+            <button type="button" class="seg-btn" data-mode="all">All outings × types</button>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-row">
+              <span class="filter-label">Outings</span>
+              <div class="filter-actions">
+                <button type="button" class="linkish" id="outings-all">All</button>
+                <button type="button" class="linkish" id="outings-none">None</button>
+              </div>
+            </div>
+            <div class="chips" id="outing-chips"></div>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-row">
+              <span class="filter-label">Pitch types</span>
+              <div class="filter-actions">
+                <button type="button" class="linkish" id="types-all">All</button>
+                <button type="button" class="linkish" id="types-none">None</button>
+              </div>
+            </div>
+            <div class="chips" id="type-chips"></div>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-row">
+              <span class="filter-label">Men on base</span>
+              <div class="filter-actions">
+                <button type="button" class="linkish" id="bases-any">Any</button>
+              </div>
+            </div>
+            <div class="base-filters" role="group" aria-label="Baserunner filters">
+              <label class="base-field">
+                <span>1st</span>
+                <select id="base-1b" data-base="on_1b" aria-label="First base">
+                  <option value="any">Any</option>
+                  <option value="empty">Empty</option>
+                  <option value="occupied">Occupied</option>
+                </select>
+              </label>
+              <label class="base-field">
+                <span>2nd</span>
+                <select id="base-2b" data-base="on_2b" aria-label="Second base">
+                  <option value="any">Any</option>
+                  <option value="empty">Empty</option>
+                  <option value="occupied">Occupied</option>
+                </select>
+              </label>
+              <label class="base-field">
+                <span>3rd</span>
+                <select id="base-3b" data-base="on_3b" aria-label="Third base">
+                  <option value="any">Any</option>
+                  <option value="empty">Empty</option>
+                  <option value="occupied">Occupied</option>
+                </select>
+              </label>
+            </div>
+            <p class="hint tight-hint">Statcast-equivalent occupancy before the pitch. Combines with outing, type, and key filters.</p>
+          </div>
+
+          <div class="panel-head tight">
+            <h2><span class="num">2</span> Pitch detail</h2>
+            <p class="hint">Click an X or dot on the chart.</p>
+          </div>
+          <div class="pitch-detail" id="pitch-detail">
+            <p class="pitch-detail-empty">No pitch selected.</p>
+          </div>
+
+          <div class="panel-head tight">
+            <h2><span class="num">3</span> Breakdown</h2>
+          </div>
+          <p class="summary" id="summary">—</p>
+          <div class="metrics" id="metrics"></div>
+          <div class="table-wrap">
+            <table class="stats">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>N</th>
+                  <th>Avg miss</th>
+                  <th>Med miss</th>
+                  <th>Avg tgt x/z</th>
+                  <th>Avg loc x/z</th>
+                </tr>
+              </thead>
+              <tbody id="by-type"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="stats">
+              <thead>
+                <tr>
+                  <th>Outing</th>
+                  <th>N</th>
+                  <th>Avg miss</th>
+                  <th>Types</th>
+                </tr>
+              </thead>
+              <tbody id="by-outing"></tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="foot">
+        <p>Preflight Command demo — mitt target vs pitch location.</p>
+        <p class="muted" id="foot-detail"></p>
+      </footer>
+    </div>
+
+    <div class="modal" id="video-modal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
+        <div class="modal-head">
+          <h3 id="video-modal-title">Pitch video</h3>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+        </div>
+        <div class="modal-body" id="video-modal-body"></div>
+      </div>
+    </div>
+
+    <script src="js/command.js"></script>
+  </body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pitcher Dossier — Preflight Computer Vision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;650;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css?v=20260901p11" />
+      <script src="js/auth.js?v=20261027cpbl1"></script>
+      <script src="js/cpbl_auth.js?v=20261027cpbl1"></script>
+  </head>
+  <body data-page="player">
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="index.html">
+          <strong>Preflight</strong>
+          <em>Computer Vision</em>
+        </a>
+      <nav class="nav">
+        <a href="index.html">Overview</a>
+        <a href="lite.html"><span class="badge hot" style="font-size:0.68rem; margin-right:0.25rem;">Lite</span> Showcase</a>
+        <a href="teams.html">Coverage Board</a>
+        <a href="board.html">Ranked Leads</a>
+        <a href="pricing.html">Pricing &amp; Access</a>
+        <a href="progress.html">Live scale</a>
+        <a href="label.html">Label</a>
+        <a href="methodology.html">System</a>
+        <a href="analysis.html">Evaluation</a>
+      </nav>
+      </header>
+
+      <section class="section">
+        <p class="lede"><a id="back-team" href="teams.html">← Organization</a></p>
+        <div class="eyebrow">Scouting Dossier · Computer Vision Tracking</div>
+        <h2 id="player-title">Pitcher</h2>
+        <p class="lede" id="player-lede"></p>
+
+        <div class="callout" style="border-left: 3px solid var(--accent); background: #111a24; margin: 1.25rem 0;">
+          <strong>Operational Scouting Context:</strong> These signals represent measured mechanical variance isolated by automated computer vision tracking from broadcast Center-Field (CF) footage. While broadcast footage operates at fixed camera angles and ~30 fps, club-provided multi-angle 4K60 video feeds (open dugout, tight CF, high-home) elevate these exact mechanical cues into high-certainty operational alerts for advance scouting and pitching development.
+        </div>
+
+        <div class="detection-stage" id="detection-stage" aria-label="Independent Computer Vision Delivery Compare">
+          <div class="sync-stage-header">
+            <div class="eyebrow" style="color: var(--accent); margin-bottom: 0.25rem;">CV · Independent Delivery Compare</div>
+            <p class="sync-stage-subtitle">
+              Independent Delivery Compare: Scrub each pitch clip on its own timeline. Select a mechanical tell to load both videos at their per-clip apex timestamps — then scrub either pane freely to inspect the tell window.
+            </p>
+          </div>
+
+          <!-- Mechanical Tell Selector Dropdown & Quick-Pick Buttons -->
+          <div class="sync-tell-selector-bar">
+            <div class="sync-dropdown-group">
+              <label for="sync-tip-dropdown" class="sync-dropdown-label">
+                <span class="sync-icon">🎯</span> Select Mechanical Tell to Compare:
+              </label>
+              <select id="sync-tip-dropdown" class="sync-tip-dropdown" aria-label="Select mechanical tell to load delivery clips"></select>
+            </div>
+            <div class="sync-quick-pills" id="sync-quick-pills"></div>
+          </div>
+
+          <!-- Body-Part Focus Banner -->
+          <div id="sync-focus-banner" class="sync-focus-banner">
+            <div class="sync-focus-top">
+              <div class="sync-focus-target">
+                <span class="sync-focus-label">🎯 Focus Target:</span>
+                <strong id="sync-target-body-part" class="sync-focus-value">—</strong>
+                <span id="sync-separation-badge" class="badge hot">+5.0 in</span>
+              </div>
+              <div class="sync-pitch-contrast-badge" id="sync-pitch-contrast">
+                PITCH A vs PITCH B
+              </div>
+            </div>
+            <div class="sync-focus-desc" id="sync-focus-desc">
+              <span class="sync-diff-label">🔍 Observed Discrepancy:</span>
+              <span id="sync-difference-text" class="sync-diff-text">—</span>
+            </div>
+            <div class="sync-meta-ribbon">
+              <div class="sync-meta-item">
+                <span class="sync-meta-k">⏱ Tell Anchor Window:</span>
+                <span class="sync-meta-v" id="sync-meta-window">t = -0.38s (Set Position)</span>
+              </div>
+              <div class="sync-meta-item">
+                <span class="sync-meta-k">📹 Angle / Source:</span>
+                <span class="sync-meta-v" id="sync-meta-angle">Broadcast Center-Field (CF)</span>
+              </div>
+              <div class="sync-meta-item">
+                <span class="sync-meta-k">📊 Model Sample:</span>
+                <span class="sync-meta-v" id="sync-meta-sample">n=243 pitches · Zero Leakage</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Video / Telemetry Compare Stage -->
+          <div class="sync-compare-stage" id="sync-compare-stage">
+            <div class="sync-pane-wrapper">
+              <!-- PANE A (Pitch A) -->
+              <div class="sync-pane" id="sync-pane-a">
+                <div class="sync-pane-header">
+                  <div class="sync-pane-pitch-info">
+                    <span class="sync-pane-tag a-tag">PITCH A</span>
+                    <strong id="sync-label-a" class="sync-pane-title">FASTBALL (FF)</strong>
+                  </div>
+                  <div class="sync-time-readout" id="sync-time-readout-a">
+                    <span id="sync-apex-label-a" class="sync-apex-hint">Apex: 0:02.1</span>
+                    <span class="sync-time-dot"></span>
+                    <span id="sync-time-a">0:02.40s</span>
+                  </div>
+                </div>
+
+                <div class="sync-media-box" id="sync-media-box-a">
+                  <video id="sync-video-a" playsinline muted preload="auto" class="sync-video-element"></video>
+                  <img id="sync-img-a" alt="Pitch A delivery still" class="sync-img-element" style="display:none;" />
+                  <canvas id="sync-canvas-a" class="sync-canvas-element" width="640" height="360"></canvas>
+                </div>
+
+                <div class="sync-pane-scrub">
+                  <div class="sync-slider-track-wrap">
+                    <div class="sync-slider-progress" id="sync-slider-progress-a" style="width: 50%;"></div>
+                    <input type="range" class="sync-scrub-slider" id="sync-scrub-slider-a" min="0" max="100" step="0.1" value="50" aria-label="Video A delivery scrubber" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANE B (Pitch B) -->
+              <div class="sync-pane" id="sync-pane-b">
+                <div class="sync-pane-header">
+                  <div class="sync-pane-pitch-info">
+                    <span class="sync-pane-tag b-tag">PITCH B</span>
+                    <strong id="sync-label-b" class="sync-pane-title">SECONDARY (SL / CH)</strong>
+                  </div>
+                  <div class="sync-time-readout" id="sync-time-readout-b">
+                    <span id="sync-apex-label-b" class="sync-apex-hint">Apex: 0:01.8</span>
+                    <span class="sync-time-dot"></span>
+                    <span id="sync-time-b">0:02.10s</span>
+                  </div>
+                </div>
+
+                <div class="sync-media-box" id="sync-media-box-b">
+                  <video id="sync-video-b" playsinline muted preload="auto" class="sync-video-element"></video>
+                  <img id="sync-img-b" alt="Pitch B delivery still" class="sync-img-element" style="display:none;" />
+                  <canvas id="sync-canvas-b" class="sync-canvas-element" width="640" height="360"></canvas>
+                </div>
+
+                <div class="sync-pane-scrub">
+                  <div class="sync-slider-track-wrap">
+                    <div class="sync-slider-progress" id="sync-slider-progress-b" style="width: 50%;"></div>
+                    <input type="range" class="sync-scrub-slider" id="sync-scrub-slider-b" min="0" max="100" step="0.1" value="50" aria-label="Video B delivery scrubber" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="sync-manual-hint">Tip stills lock to the cue phase (pitch type × filter). Scrub marks each pane’s apex key frame; video remains available when stills are not published.</p>
+          </div>
+        </div>
+
+        <div class="controls" style="margin-top: 1.5rem">
+          <label class="field"
+            >Future Camera Angle(s) Available
+            <select id="angle-select"></select>
+          </label>
+          <label class="field"
+            >Game Filters
+            <select id="context-select"></select>
+          </label>
+        </div>
+
+        <div class="panel" style="margin-top: 1.5rem">
+          <h3>Top Measurable Mechanical Indicators (Ranked Leads)</h3>
+          <p class="note">
+            Top physical differences detected across pre-release delivery windows (set position, leg lift initiation, hand depth, and timing).
+          </p>
+          <div class="table-wrap" style="margin-bottom: 1.5rem;">
+            <table class="table ranked-leads-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Mechanical Indicator / Contrast</th>
+                  <th>Target Body Part</th>
+                  <th>Visual Tell (What to Spot)</th>
+                  <th>Signal</th>
+                  <th>Avg. Diff / Timing</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody">
+                <tr><td colspan="7" style="text-align:center;padding:1rem;color:var(--muted);">Loading ranked mechanical indicators…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="player-tips" class="tip-list"></div>
+        </div>
+
+        <div class="panel" id="situation-coverage-panel" style="margin-top: 1.5rem">
+          <h3>Game Situation &amp; Pitch Arsenal Breakdown</h3>
+          <p class="note" id="situation-coverage-note">
+            Pitch arsenal mechanical separation across distinct situational states (runners on base &times; batter handedness). Computer vision isolates physical mechanical variance across pre-release delivery windows.
+          </p>
+
+          <div class="signal-floor-explainer-card">
+            <div class="signal-floor-explainer-header">
+              <span class="signal-floor-badge-icon">ℹ️</span>
+              <strong>What "Signal Floor (e.g. 2 of 5)" Means</strong>
+            </div>
+            <p class="signal-floor-explainer-text">
+              The <strong>Signal Floor</strong> measures how many pitches in the arsenal exhibit physical mechanical separation that is statistically distinct from random delivery jitter (clearing &ge;75% empirical discrimination). For example, <em>"2 of 5"</em> means 2 pitches in his 5-pitch mix (e.g., Fastball and Changeup) can be isolated with high physical certainty before release.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Situation</th>
+                  <th>Pitches Scored</th>
+                  <th>Signal Floor <span class="th-info-tooltip" title="Number of pitch types in arsenal clearing &ge;75% mechanical separation floor">ⓘ</span></th>
+                  <th>Discernable Pitches</th>
+                </tr>
+              </thead>
+              <tbody id="situation-coverage-body">
+                <tr>
+                  <td style="font-weight:600; color:#e2e8f0;">Overall / All Game Situations</td>
+                  <td style="font-family:var(--mono); color:#94a3b8;">328</td>
+                  <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">2 OF 5</span></td>
+                  <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI, CU</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600; color:#e2e8f0;">Bases Empty, RHH up</td>
+                  <td style="font-family:var(--mono); color:#94a3b8;">134</td>
+                  <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">2 OF 5</span></td>
+                  <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI, CU</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600; color:#e2e8f0;">Bases Empty, LHH up</td>
+                  <td style="font-family:var(--mono); color:#94a3b8;">86</td>
+                  <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                  <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">CU</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600; color:#e2e8f0;">Runner on 1st, RHH up</td>
+                  <td style="font-family:var(--mono); color:#94a3b8;">56</td>
+                  <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                  <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600; color:#e2e8f0;">Runner on 1st, LHH up</td>
+                  <td style="font-family:var(--mono); color:#94a3b8;">42</td>
+                  <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                  <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">CH</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600; color:#e2e8f0;">Runner on 2nd / RISP, RHH up</td>
+                  <td style="font-family:var(--mono); color:#94a3b8;">64</td>
+                  <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">2 OF 5</span></td>
+                  <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI, CU</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600; color:#e2e8f0;">Runner on 2nd / RISP, LHH up</td>
+                  <td style="font-family:var(--mono); color:#94a3b8;">48</td>
+                  <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                  <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">CU</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600; color:#e2e8f0;">Two Outs / High Leverage</td>
+                  <td style="font-family:var(--mono); color:#94a3b8;">72</td>
+                  <td><span class="badge hot" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-weight:700; font-family:var(--mono);">1 OF 5</span></td>
+                  <td style="font-family:var(--mono); font-weight:700; color:#60a5fa;">SI</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" id="catcher-signals-panel" style="margin-top: 1.5rem">
+          <h3>Catcher setup signals</h3>
+          <p class="note">Pre-pitch catcher target placement, stance width, and glove height before delivery initiation.</p>
+          <div id="player-catcher-tips" class="tip-list"></div>
+        </div>
+
+        <p id="boot-fail" class="note" hidden>Unable to load pitcher data.</p>
+      </section>
+
+      <footer class="footer">
+        <strong>Colby Morris · Preflight Computer Vision</strong>
+        <span
+          >Operational scouting proof-of-concept. Automated landmark tracking on broadcast CF with multi-angle club expansion.</span
+        >
+      </footer>
+    </div>
+    <script src="js/app.js?v=20260910nopc1"></script>
+  </body>
+</html>

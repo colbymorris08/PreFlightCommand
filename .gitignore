@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Env / secrets / local session
+.env
+.env.*
+!.env.example
+.gc_session.json
+.apex_*_sent_date
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs / previews / archives
+*.log
+*.tmp
+.poc_archive*
+.poc_exact_upload/
+.runs-archive-staging/
+apex_dashboard_preview_*.json
+
+# Large models & binaries
+*.pt
+*.onnx
+*.tflite
+*.task
+*.parquet
+*.pkl
+*.h5
+
+# Media / video (keep source; store assets outside git)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.pdf
+*.xlsx
+*.csv
+
+# Heavy data dirs (not source)
+biodata/
+mlb_draft_headshots_*/
+tigres-licey/
+data/
+client_lists/.knct_college_pitch_cache.json
+
+# Pitch-tips pipeline artifacts & media
+pitch-tips/runs/
+pitch-tips/media/
+pitch-tips/data/tracks/
+pitch-tips/data/synergy_inbox/
+pitch-tips/command-tracking/data/
+pitch-tips/cv/preflight/runs/
+pitch-tips/cv/preflight/models/*.pt
+pitch-tips/.pw-browsers/
+.pw-browsers/
+.vercel/
+apex_dashboard_data.json

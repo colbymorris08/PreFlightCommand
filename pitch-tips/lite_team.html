@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Organization Summary (Lite Showcase) — Preflight Computer Vision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;650;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css?v=20260901p11" />
+    <link rel="stylesheet" href="css/lite.css?v=20260901p11" />
+      <script src="js/auth.js?v=20260901p11"></script>
+  </head>
+  <body data-page="lite_team">
+    <div class="lang-toolbar-wrap">
+      <div class="wrap lang-toolbar">
+        <div class="lang-toolbar-left">
+          <span class="globe-icon">🌐</span>
+          <span data-i18n="lang_toolbar_label">Language / 言語 / 언어 / Idioma / 語言:</span>
+        </div>
+        <div class="lang-btn-group" id="lite-lang-switcher">
+          <button type="button" class="lang-btn active" data-lang="en">
+            <span class="flag">🇺🇸</span> <span>English</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="ja">
+            <span class="flag">🇯🇵</span> <span>日本語</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="ko">
+            <span class="flag">🇰🇷</span> <span>한국어</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="es">
+            <span class="flag">🇲🇽 🇩🇴</span> <span>Español</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="zh-TW">
+            <span class="flag">🇹🇼</span> <span>繁體中文</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="lite.html">
+          <strong>Preflight</strong>
+          <em>Computer Vision · Lite Showcase</em>
+        </a>
+        <nav class="nav">
+          <a href="lite.html">Overview</a>
+          <a href="lite_teams.html" aria-current="page">Coverage Board</a>
+          <a href="lite_board.html">Ranked Leads</a>
+          <a href="lite_pricing.html">Pricing &amp; Access</a>
+          <a href="lite_methodology.html">Architecture &amp; CV</a>
+          <a href="#" class="lite-nav-cta trigger-pilot-modal">Request Pilot Access</a>
+        </nav>
+      </header>
+
+      <section class="section">
+        <p class="lede"><a href="lite_teams.html">← Coverage board</a></p>
+        <div class="eyebrow">Organization Summary · Lite Showcase</div>
+        <h2 id="team-title">Organization</h2>
+        <p class="lede" id="team-lede"></p>
+
+        <div class="panel" style="margin-bottom: 1.5rem">
+          <h3>Pitchers Under Computer Vision Tracking</h3>
+          <div id="player-grid" class="grid"></div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 1.5rem">
+          <h3>Catchers Under Computer Vision Tracking</h3>
+          <p class="note">Pre-pitch target drift, setup crouch depth, stance width, and glove motion dynamics isolated from broadcast CF.</p>
+          <div id="catcher-grid" class="grid"></div>
+        </div>
+
+        <!-- Enterprise Access Callout -->
+        <div class="lite-lock-overlay">
+          <div class="lite-lock-icon">🔒</div>
+          <h3 class="lite-lock-title">Unlock Full Organization Multi-Angle Dossier</h3>
+          <p class="lite-lock-desc">
+            Complete pitching staff mechanical variance breakdowns, catcher setup offset analysis, and multi-angle 4K video feeds are available for advance scouting staff across MLB, NPB, KBO, CPBL, LMB, and Winter Leagues.
+          </p>
+          <button type="button" class="lite-btn-primary trigger-pilot-modal" style="margin: 0 auto;">
+            Request Club Pilot Access →
+          </button>
+        </div>
+
+        <p id="boot-fail" class="note" hidden>Unable to load organization data.</p>
+      </section>
+
+      <footer class="footer">
+        <strong>Colby Morris · Preflight Computer Vision (Lite Showcase)</strong>
+        <span>Open an individual pitcher dossier for detailed visual cue breakdowns and delivery comparison tools.</span>
+      </footer>
+    </div>
+
+    <!-- Pilot Request Modal -->
+    <div class="lite-modal-backdrop" id="pilot-modal-backdrop">
+      <div class="lite-modal" id="pilot-modal">
+        <button type="button" class="lite-modal-close" id="pilot-modal-close">&times;</button>
+        <div class="eyebrow" style="margin-bottom:0.4rem; color:var(--accent);">Preflight Pilot Outreach</div>
+        <h3 id="pilot-modal-title">Request Enterprise Pilot Access</h3>
+        <p class="sub">
+          Connect your club's video coordinators, advance scouts, and analytics staff to Preflight's full-roster pitch anticipation models and 4K multi-angle ingestion pipeline across MLB/MiLB, NPB (Japan), KBO (Korea), CPBL (Taiwan), Mexican League (LMB), Winter Leagues (LIDOM / LMP / LVBP), and NCAA.
+        </p>
+
+        <div class="features-list">
+          <div>✓ Full team rosters &amp; bullpens across MLB, NPB, KBO, CPBL, LMB, and Winter Leagues</div>
+          <div>✓ In-stadium multi-angle video integration (Synergy, high-home, dugout 4K60, Hawk-Eye)</div>
+          <div>✓ Rigorous FDR &alpha;=0.10 holdout validation (zero post-release leakage)</div>
+          <div>✓ Custom pre-series opponent advance scouting dossiers &amp; mechanical variance briefs</div>
+        </div>
+
+        <form id="pilot-modal-form">
+          <div class="form-group">
+            <label for="pilot-name">Full Name *</label>
+            <input type="text" id="pilot-name" required placeholder="e.g. Alex Campbell" />
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-org">Organization / Club *</label>
+            <input type="text" id="pilot-org" required placeholder="e.g. SF Giants / NPB / KBO / LMB Front Office / NCAA" />
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-email">Work / Official Email *</label>
+            <input type="email" id="pilot-email" required placeholder="e.g. acampbell@sfgiants.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-level">Level / Division *</label>
+            <select id="pilot-level">
+              <option value="NCAA Division I (Power Conference)">NCAA Division I (Power Conference - SEC, ACC, Big 12, Big Ten)</option>
+              <option value="NCAA Division I (Mid-Major)">NCAA Division I (Mid-Major)</option>
+              <option value="NCAA Division II / III / NAIA / JUCO">NCAA Division II / III / NAIA / JUCO</option>
+              <option value="MLB / MiLB (North America)">MLB / MiLB (North America)</option>
+              <option value="NPB (Japan Nippon Professional Baseball)">NPB (Japan Nippon Professional Baseball)</option>
+              <option value="KBO (Korea Baseball Organization)">KBO (Korea Baseball Organization)</option>
+              <option value="CPBL (Chinese Professional Baseball League)">CPBL (Chinese Professional Baseball League)</option>
+              <option value="Mexican League (LMB) &amp; Winter Leagues (LIDOM / LMP / LVBP)">Mexican League (LMB) &amp; Winter Leagues (LIDOM / LMP / LVBP)</option>
+              <option value="Independent / Player Development Facility">Independent / Player Development Facility</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-tier">Tier of Interest *</label>
+            <select id="pilot-tier">
+              <option value="Pro / Enterprise Deployment (MLB / NPB / KBO / CPBL / Winter Leagues)">Pro / Enterprise Deployment (MLB / NPB / KBO / CPBL / Winter Leagues)</option>
+              <option value="College Tier 1: Standard Team License">College Tier 1: Standard Team License</option>
+              <option value="College Tier 2: Conference Exclusivity Premium">College Tier 2: Conference Exclusivity Premium ("Monopolize Your Conference")</option>
+              <option value="College Tier 3: National Monopoly Sole Contract">College Tier 3: National Monopoly Sole Contract</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pilot-notes">Target Pitchers / Scope of Interest</label>
+            <textarea id="pilot-notes" rows="3" placeholder="Specify any specific arms, league/division focus, or multi-angle video feeds..."></textarea>
+          </div>
+
+          <div class="lite-modal-actions">
+            <button type="submit" class="lite-btn-primary">Submit Pilot Request →</button>
+            <a href="https://twitter.com/colbymorris08" target="_blank" rel="noopener" class="lite-btn-secondary">Direct Twitter / X DM</a>
+          </div>
+        </form>
+
+        <div class="lite-success-message" id="pilot-modal-success">
+          <strong>Thank you for your interest.</strong> Your default email client has been prepared with your pilot request details. We will reach out shortly with onboarding instructions and custom club demo access.
+        </div>
+      </div>
+    </div>
+
+    <script src="js/i18n.js?v=20260901p11"></script>
+    <script src="js/lite_app.js?v=20260910nopc1"></script>
+  </body>
+</html>

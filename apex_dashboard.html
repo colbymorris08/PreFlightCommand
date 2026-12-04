@@ -1,0 +1,1913 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apex Client Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 16px;
+      background: #f0f0f0;
+      color: #1a1a1a;
+    }
+    h1 { margin: 0 0 12px; font-size: 22px; font-weight: 700; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .season-context-bar {
+      align-items: center;
+      background: #dce6f2;
+      border: 2px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0 14px;
+    }
+    .season-context-label {
+      font-weight: 800;
+      color: #1e3a5f;
+      font-size: 14px;
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+    #seasonContextTabs button {
+      min-width: 150px;
+      font-size: 14px;
+    }
+    button {
+      background: #fff;
+      color: #1a1a1a;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.active { background: #1e3a5f; border-color: #1e3a5f; color: #fff; }
+    .muted { color: #555; font-size: 13px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .stats-section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e3a5f;
+      margin: 20px 0 8px 0;
+      padding-bottom: 4px;
+      border-bottom: 2px solid #1e3a5f;
+    }
+    .stats-section-title:first-child { margin-top: 0; }
+    .stats-wrap { margin-top: 8px; }
+    table.stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    table.stats-table th {
+      background: #1e3a5f;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 8px;
+      border: 1px solid #ccc;
+    }
+    table.stats-table td {
+      text-align: center;
+      padding: 8px;
+      border: 1px solid #d0d0d0;
+      background: #fff;
+      color: #1a1a1a;
+    }
+    table.stats-table td.text-left { text-align: left; }
+    table.stats-table th.sortable { cursor: pointer; user-select: none; }
+    table.stats-table th.sortable:hover { filter: brightness(1.08); }
+    table.stats-table a { color: #1e40af; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .modal {
+      width: min(980px, 95vw);
+      max-height: 85vh;
+      overflow: auto;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #d0d0d0;
+      padding: 14px 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .modal-close {
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      background: #fff;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .modal h3 {
+      margin: 8px 0;
+      font-size: 16px;
+      color: #1e3a5f;
+    }
+    .modal table { width: 100%; border-collapse: collapse; }
+    .modal th, .modal td {
+      border: 1px solid #ddd;
+      padding: 6px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .modal th { background: #f4f7fb; }
+  </style>
+</head>
+<body>
+  <h1>Apex Baseball Client Dashboard</h1>
+  <div class="muted" id="meta"></div>
+  <div class="muted" id="lastNightLabel" style="margin: 6px 0 10px 0;"></div>
+  <div class="row" id="viewTabs">
+    <button data-view="desktop" class="active">Desktop View</button>
+    <button data-view="mobile">Mobile View</button>
+  </div>
+  <div class="row" id="mainTabs">
+    <button data-tab="mlb" class="active">MLB</button>
+    <button data-tab="milb">MiLB/Overseas</button>
+    <button data-tab="amateur">Amateur Clients</button>
+    <button data-tab="high_school">High School</button>
+    <button data-tab="watch_list">Watch List</button>
+    <button data-tab="arbitration_tracker">Arbitration Tracker</button>
+    <button data-tab="free_agency_tracker">Free Agency Tracker</button>
+  </div>
+  <div class="row" id="subTabs">
+    <button data-subtab="last_night" class="active">Last Night Stats</button>
+    <button data-subtab="month_to_date">Month-To-Date Stats</button>
+    <button data-subtab="season">Season Stats</button>
+    <button data-subtab="schedule">Upcoming Series Locations</button>
+  </div>
+  <div class="row season-context-bar" id="seasonContextTabs" style="display:none">
+    <span class="season-context-label">Stats view:</span>
+    <button data-season-context="regular" class="active" id="seasonContextRegularBtn">School Season</button>
+    <button data-season-context="summer" id="seasonContextSummerBtn">Summer Ball</button>
+  </div>
+  <div class="row" id="roleTabs">
+    <button data-role="all" class="active">All</button>
+    <button data-role="pitchers">Pitchers</button>
+    <button data-role="hitters">Hitters</button>
+  </div>
+
+  <div id="panel-mlb" class="panel active"></div>
+  <div id="panel-milb" class="panel"></div>
+  <div id="panel-amateur" class="panel"></div>
+  <div id="panel-high_school" class="panel"></div>
+  <div id="panel-watch_list" class="panel"></div>
+  <div id="panel-arbitration_tracker" class="panel"></div>
+  <div id="panel-free_agency_tracker" class="panel"></div>
+
+  <script>
+    let DATA = null;
+    let activeView = "desktop";
+    let activeTab = "mlb";
+    let activeSubtab = "last_night";
+    let activeSeasonContext = "regular";
+    let activeRole = "all";
+    let activeWatchAgent = "AK";
+    let activeArbPlayer = "Bryan Woo";
+    let activeFaPlayer = "Kris Bubic";
+    let activeArbYear = String(new Date().getFullYear());
+    let activeFaYear = String(new Date().getFullYear());
+    const sortState = {};
+    let ACCESS_PROFILE = null;
+    const WATCH_LIST_DATA = {
+      AK: [],
+      AR: [],
+      PC: [],
+      TJ: [],
+      JF: [
+        { agent: "JF", name: "Brady Cunningham", position: "3B", grad_year: "2027", school: "Brother Rice HS, IL", commit: "Texas A&M" },
+        { agent: "JF", name: "Jack Postma", position: "RHP", grad_year: "2028", school: "Barrington HS, Barrington IL", commit: "" },
+        { agent: "JF", name: "Traxton Roberts", position: "RHP", grad_year: "2027", school: "Armstrong HS, Armstrong IL", commit: "Kentucky" },
+        { agent: "JF", name: "Anderson Kaufman", position: "RHP/SS", grad_year: "2028", school: "Alton, IL", commit: "" },
+        { agent: "JF", name: "Cody Busch", position: "SS", grad_year: "2029", school: "Joliet Catholic HS, Joliet IL", commit: "" },
+        { agent: "JF", name: "Mason Carlson", position: "C", grad_year: "2029", school: "Joliet Catholic HS, Joliet IL", commit: "" },
+        { agent: "JF", name: "Isiah Wolter", position: "C", grad_year: "2028", school: "Oswego East HS, Oswego, IL", commit: "" },
+        { agent: "JF", name: "Todd Dulaney", position: "SS", grad_year: "2029", school: "Nazareth HS, La Grange IL", commit: "" },
+        { agent: "JF", name: "Colin Lawlor", position: "LHP", grad_year: "2028", school: "Marist, IL", commit: "" },
+        { agent: "JF", name: "Landon Connolly", position: "RHP", grad_year: "2028", school: "Naperville Central HS, Naperville, IL", commit: "" },
+      ],
+    };
+    const WATCH_LIST_AGENT_ORDER = ["AK", "AR", "PC", "TJ", "JF"];
+
+    const PASSWORD_PROFILES = {
+      BayArea1: { key: "bayarea", label: "Bay Area", center: { city: "San Francisco, CA", lat: 37.7749, lon: -122.4194 } },
+      Midwest1: { key: "midwest", label: "Midwest", center: { city: "Chicago, IL", lat: 41.8781, lon: -87.6298 } },
+      Florida1: { key: "florida", label: "Florida", center: { city: "Orlando, FL", lat: 28.5383, lon: -81.3792 } },
+      NewYork1: { key: "newyork", label: "New York", center: { city: "NYC, NY", lat: 40.7128, lon: -74.006 } },
+      ApexGeneral1: { key: "general", label: "General", center: null },
+      ApexPartner1: { key: "partner", label: "Partner", center: { city: "Las Vegas, NV", lat: 36.1699, lon: -115.1398 } },
+    };
+    const PROFILE_RULES = {
+      bayarea: {
+        teams: [
+          "san jose giants", "sacramento river cats", "river cats", "sacramento athletics", "athletics",
+          "san francisco giants", "st mary", "university of san francisco", "san fransico", "sac state",
+          "stanford", "cal", "pacific", "cal poly", "santa barbara", "santa clara", "nevada", "reno", "stockton ports",
+        ],
+        places: ["san francisco", "san jose", "sacramento", "moraga", "stockton", "reno", "santa clara", "berkeley", "santa barbara"],
+      },
+      midwest: { states: ["illinois", "kentucky", "iowa", "michigan", "indiana"] },
+      florida: { states: ["florida"] },
+      newyork: { teams: ["new york mets", "new york yankees", "brooklyn cyclones"], places: ["new york", "brooklyn", "bronx", "queens"] },
+      partner: { teams: ["las vegas aviators", "los angeles dodgers"], places: ["las vegas"] },
+    };
+    const GEO_CACHE = new Map();
+
+    const BASE_HEADERS_DESKTOP = [
+      "Name",
+      "Agent Initials",
+      "Pos",
+      "Level",
+      "Organization",
+      "Current Team",
+      "Schedule",
+      "Last Night Box",
+    ];
+    const BASE_HEADERS_MOBILE = ["Name", "Pos", "Box"];
+
+    /** Pro + amateur: MLB Stats API keys and NCAA amateur aliases */
+    const HITTER_COLS = [
+      { keys: ["atBats", "ab"], header: "AB", kind: "int" },
+      { keys: ["runs", "r"], header: "R", kind: "int" },
+      { keys: ["hits", "h"], header: "H", kind: "int" },
+      { keys: ["rbi", "runsBattedIn"], header: "RBI", kind: "int" },
+      { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+      { keys: ["homeRuns", "hr"], header: "HR", kind: "int" },
+      { keys: ["doubles"], header: "2B", kind: "int" },
+      { keys: ["stolenBases"], header: "SB", kind: "int" },
+      { keys: ["outfieldAssists", "ofa"], header: "OFA", kind: "int" },
+      { keys: ["avg"], header: "Season AVG", kind: "avg", sourceStat: "season" },
+      { keys: ["ops"], header: "Season OPS", kind: "ops", sourceStat: "season" },
+      { keys: ["avg"], header: "Month AVG", kind: "avg", sourceStat: "month_to_date" },
+      { keys: ["ops"], header: "Month OPS", kind: "ops", sourceStat: "month_to_date" },
+    ];
+
+    const PITCHER_COLS = [
+      { keys: ["inningsPitched", "ip"], header: "IP", kind: "ip" },
+      { keys: ["wins", "w"], header: "W", kind: "int" },
+      { keys: ["saves", "sv"], header: "SV", kind: "int" },
+      { keys: ["hits", "hitsAllowed", "h"], header: "H", kind: "int" },
+      { keys: ["runs", "r"], header: "R", kind: "int" },
+      { keys: ["earnedRuns", "er"], header: "ER", kind: "int" },
+      { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+      { keys: ["strikeOuts", "k", "so"], header: "K", kind: "int" },
+      { keys: ["homeRuns", "hr"], header: "HR", kind: "int" },
+      {
+        keys: ["numberOfPitches", "pitches"],
+        header: "Pitches (last game)",
+        kind: "int",
+        sourceStat: "last_night",
+      },
+      { keys: ["era"], header: "Season ERA", kind: "era", sourceStat: "season" },
+      { keys: ["era"], header: "Month ERA", kind: "era", sourceStat: "month_to_date" },
+    ];
+    const MOBILE_HITTER_COLS_BY_TAB = {
+      last_night: [
+        { keys: ["atBats", "ab"], header: "AB", kind: "int" },
+        { keys: ["runs", "r"], header: "R", kind: "int" },
+        { keys: ["hits", "h"], header: "H", kind: "int" },
+        { keys: ["rbi", "runsBattedIn"], header: "RBI", kind: "int" },
+        { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+        { keys: ["homeRuns", "hr"], header: "HR", kind: "int" },
+        { keys: ["doubles"], header: "2B", kind: "int" },
+        { keys: ["stolenBases"], header: "SB", kind: "int" },
+        { keys: ["outfieldAssists", "ofa"], header: "OFA", kind: "int" },
+      ],
+      month_to_date: [
+        { keys: ["atBats", "ab"], header: "AB", kind: "int" },
+        { keys: ["runs", "r"], header: "R", kind: "int" },
+        { keys: ["hits", "h"], header: "H", kind: "int" },
+        { keys: ["rbi", "runsBattedIn"], header: "RBI", kind: "int" },
+        { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+        { keys: ["homeRuns", "hr"], header: "HR", kind: "int" },
+        { keys: ["doubles"], header: "2B", kind: "int" },
+        { keys: ["stolenBases"], header: "SB", kind: "int" },
+        { keys: ["outfieldAssists", "ofa"], header: "OFA", kind: "int" },
+        { keys: ["avg"], header: "AVG", kind: "avg" },
+        { keys: ["ops"], header: "OPS", kind: "ops" },
+      ],
+      season: [
+        { keys: ["atBats", "ab"], header: "AB", kind: "int" },
+        { keys: ["runs", "r"], header: "R", kind: "int" },
+        { keys: ["hits", "h"], header: "H", kind: "int" },
+        { keys: ["rbi", "runsBattedIn"], header: "RBI", kind: "int" },
+        { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+        { keys: ["homeRuns", "hr"], header: "HR", kind: "int" },
+        { keys: ["doubles"], header: "2B", kind: "int" },
+        { keys: ["stolenBases"], header: "SB", kind: "int" },
+        { keys: ["outfieldAssists", "ofa"], header: "OFA", kind: "int" },
+        { keys: ["avg"], header: "AVG", kind: "avg" },
+        { keys: ["ops"], header: "OPS", kind: "ops" },
+      ],
+    };
+    const MOBILE_PITCHER_COLS_BY_TAB = {
+      last_night: [
+        { keys: ["inningsPitched", "ip"], header: "IP", kind: "ip" },
+        { keys: ["wins", "w"], header: "W", kind: "int" },
+        { keys: ["saves", "sv"], header: "SV", kind: "int" },
+        { keys: ["hits", "hitsAllowed", "h"], header: "H", kind: "int" },
+        { keys: ["runs", "r"], header: "R", kind: "int" },
+        { keys: ["earnedRuns", "er"], header: "ER", kind: "int" },
+        { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+        { keys: ["strikeOuts", "k", "so"], header: "K", kind: "int" },
+        {
+          keys: ["numberOfPitches", "pitches"],
+          header: "Pit (last)",
+          kind: "int",
+          sourceStat: "last_night",
+        },
+      ],
+      month_to_date: [
+        { keys: ["inningsPitched", "ip"], header: "IP", kind: "ip" },
+        { keys: ["wins", "w"], header: "W", kind: "int" },
+        { keys: ["saves", "sv"], header: "SV", kind: "int" },
+        { keys: ["hits", "hitsAllowed", "h"], header: "H", kind: "int" },
+        { keys: ["earnedRuns", "er"], header: "ER", kind: "int" },
+        { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+        { keys: ["strikeOuts", "k", "so"], header: "K", kind: "int" },
+        { keys: ["era"], header: "ERA", kind: "era" },
+      ],
+      season: [
+        { keys: ["inningsPitched", "ip"], header: "IP", kind: "ip" },
+        { keys: ["wins", "w"], header: "W", kind: "int" },
+        { keys: ["saves", "sv"], header: "SV", kind: "int" },
+        { keys: ["hits", "hitsAllowed", "h"], header: "H", kind: "int" },
+        { keys: ["earnedRuns", "er"], header: "ER", kind: "int" },
+        { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+        { keys: ["strikeOuts", "k", "so"], header: "K", kind: "int" },
+        { keys: ["era"], header: "ERA", kind: "era" },
+      ],
+    };
+
+    function el(tag, text = "") {
+      const e = document.createElement(tag);
+      if (text) e.textContent = text;
+      return e;
+    }
+
+    function getRaw(stat, keys) {
+      if (!stat || typeof stat !== "object") return "";
+      for (const k of keys) {
+        if (stat[k] !== undefined && stat[k] !== null && stat[k] !== "") return stat[k];
+      }
+      return "";
+    }
+
+    function fmtInt(v) {
+      if (v === "" || v === undefined || v === null) return "";
+      const n = Number(v);
+      return Number.isFinite(n) ? String(Math.round(n)) : String(v);
+    }
+
+    /** Baseball-style .xxx for AVG */
+    function fmtAvg(v) {
+      if (v === "" || v === undefined || v === null) return "";
+      const n = Number(v);
+      if (!Number.isFinite(n)) return "";
+      const x = n > 1.5 ? n / 1000 : n;
+      const s = x.toFixed(3);
+      return s.startsWith("0.") ? s.slice(1) : s;
+    }
+
+    function fmtOps(v) {
+      if (v === "" || v === undefined || v === null) return "";
+      const n = Number(v);
+      if (!Number.isFinite(n)) return "";
+      const x = n > 4 ? n / 1000 : n;
+      return x.toFixed(3);
+    }
+
+    function fmtOpsFromStat(stat) {
+      let o = getRaw(stat, ["ops"]);
+      if (o !== "") return fmtOps(o);
+      const obp = Number(getRaw(stat, ["obp", "onBasePercentage"]));
+      const slg = Number(getRaw(stat, ["slg", "sluggingPercentage"]));
+      if (Number.isFinite(obp) && Number.isFinite(slg)) return (obp + slg).toFixed(3);
+      return "";
+    }
+
+    function fmtEra(v) {
+      if (v === "" || v === undefined || v === null) return "";
+      const n = Number(v);
+      if (!Number.isFinite(n)) return "";
+      return n.toFixed(2);
+    }
+
+    function fmtIp(v) {
+      if (v === "" || v === undefined || v === null) return "";
+      const t = typeof v === "string" ? v.trim() : "";
+      if (t && /^\d+\.[012]$/.test(t)) return t;
+      const n = Number(v);
+      if (!Number.isFinite(n)) return t || String(v);
+      const outs = Math.max(0, Math.round(n * 3));
+      const whole = Math.floor(outs / 3);
+      const rem = outs % 3;
+      return `${whole}.${rem}`;
+    }
+
+    function formatStatCell(stat, col) {
+      if (!col) return "";
+      const raw = getRaw(stat, col.keys);
+      switch (col.kind) {
+        case "int":
+          return fmtInt(raw);
+        case "avg":
+          return fmtAvg(raw);
+        case "ops":
+          return fmtOpsFromStat(stat);
+        case "era":
+          return fmtEra(raw);
+        case "ip":
+          return fmtIp(raw);
+        default:
+          return raw === "" ? "" : String(raw);
+      }
+    }
+
+    function tdWithValue(v) {
+      const td = el("td");
+      const s = v === null || v === undefined ? "" : String(v);
+      if (s.startsWith("http://") || s.startsWith("https://")) {
+        try {
+          const u = new URL(s);
+          const a = el("a", "link");
+          a.href = u.toString();
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          td.appendChild(a);
+        } catch (_) {
+          // Fall back to plain text if the URL is malformed.
+          td.textContent = s;
+        }
+      } else {
+        td.textContent = s;
+      }
+      return td;
+    }
+
+    function haversineMiles(a, b) {
+      const R = 3958.8;
+      const toRad = (x) => (x * Math.PI) / 180;
+      const dLat = toRad(b.lat - a.lat);
+      const dLon = toRad(b.lon - a.lon);
+      const q =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(q));
+    }
+
+    async function geocodeLocation(name) {
+      const key = String(name || "").trim();
+      if (!key) return null;
+      if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
+      try {
+        const u = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(key)}&count=1&language=en&format=json`;
+        const r = await fetch(u);
+        if (!r.ok) throw new Error(`geo ${r.status}`);
+        const js = await r.json();
+        const row = (js.results || [])[0];
+        const val = row
+          ? {
+              lat: Number(row.latitude),
+              lon: Number(row.longitude),
+              city: String(row.name || "").trim().toLowerCase(),
+              state: String(row.admin1 || "").toLowerCase(),
+              country: String(row.country || "").toLowerCase(),
+            }
+          : null;
+        GEO_CACHE.set(key, val);
+        return val;
+      } catch (_) {
+        GEO_CACHE.set(key, null);
+        return null;
+      }
+    }
+
+    function slugifyTeam(s) {
+      return String(s || "")
+        .trim()
+        .toLowerCase()
+        .replace(/&/g, "and")
+        .replace(/\./g, "")
+        .replace(/'/g, "")
+        .replace(/\s+/g, "-");
+    }
+
+    function targetScheduleDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth(); // 0-based
+      const d = now.getDate();
+      const lastDay = new Date(y, m + 1, 0).getDate();
+      const useNext = d >= lastDay - 2;
+      const dt = useNext ? new Date(y, m + 1, 1) : new Date(y, m, 1);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      return `${yy}-${mm}-01`;
+    }
+
+    const MLB_SLUGS = {
+      "Arizona Diamondbacks": "d-backs",
+      "Athletics": "athletics",
+      "Atlanta Braves": "braves",
+      "Baltimore Orioles": "orioles",
+      "Boston Red Sox": "red-sox",
+      "Chicago Cubs": "cubs",
+      "Chicago White Sox": "white-sox",
+      "Cincinnati Reds": "reds",
+      "Cleveland Guardians": "guardians",
+      "Colorado Rockies": "rockies",
+      "Detroit Tigers": "tigers",
+      "Houston Astros": "astros",
+      "Kansas City Royals": "royals",
+      "Los Angeles Angels": "angels",
+      "Los Angeles Dodgers": "dodgers",
+      "Miami Marlins": "marlins",
+      "Milwaukee Brewers": "brewers",
+      "Minnesota Twins": "twins",
+      "New York Mets": "mets",
+      "New York Yankees": "yankees",
+      "Philadelphia Phillies": "phillies",
+      "Pittsburgh Pirates": "pirates",
+      "San Diego Padres": "padres",
+      "San Francisco Giants": "giants",
+      "Seattle Mariners": "mariners",
+      "St. Louis Cardinals": "cardinals",
+      "Tampa Bay Rays": "rays",
+      "Texas Rangers": "rangers",
+      "Toronto Blue Jays": "blue-jays",
+      "Washington Nationals": "nationals",
+    };
+
+    function d1TeamSlug(name) {
+      const s = String(name || "").trim().toLowerCase();
+      if (!s) return "";
+      return s
+        .replace(/^university of\s+/, "")
+        .replace(/^university\s+/, "")
+        .replace(/^uc\s+/, "uc-")
+        .replace(/&/g, "and")
+        .replace(/\./g, "")
+        .replace(/'/g, "")
+        .replace(/\s+/g, "-");
+    }
+
+    function milbCitySlug(teamName) {
+      const t = String(teamName || "").trim();
+      if (!t) return "";
+      const parts = t.split(/\s+/);
+      // Use city/location portion (before nickname), handling common 2-word cities.
+      const twoWordStarts = new Set(["Round", "Salt", "San", "Las", "Fort", "Des", "New", "Port", "El"]);
+      let city = parts[0] || "";
+      if (parts.length >= 2 && twoWordStarts.has(parts[0])) city = `${parts[0]} ${parts[1]}`;
+      return slugifyTeam(city);
+    }
+
+    function scheduleUrlForRow(row) {
+      const dateQ = targetScheduleDate();
+      const level = String(row.team_level || "").toUpperCase();
+      const team = row.current_team || row.school_or_team || "";
+      if (activeTab === "amateur") {
+        if (row.team_schedule_url) return row.team_schedule_url;
+        const schoolSlug = d1TeamSlug(row.school_or_team || row.current_team || "");
+        if (schoolSlug) return `https://d1baseball.com/team/${schoolSlug}/schedule/?date=${dateQ}`;
+        return "";
+      }
+      if (activeTab === "high_school") return row.team_schedule_url || "";
+      if (level === "MLB") {
+        const slug = MLB_SLUGS[team] || slugifyTeam(team.split(/\s+/).slice(-1).join(" "));
+        return slug ? `https://www.mlb.com/${slug}/schedule?date=${dateQ}` : "";
+      }
+      // Rookie/complex levels should use the generic MiLB rookie schedule page.
+      const t = String(team || "").toUpperCase();
+      if (
+        level === "RK" ||
+        t.startsWith("ACL ") ||
+        t.startsWith("FCL ") ||
+        t.startsWith("DSL ") ||
+        t.includes(" COMPLEX ")
+      ) {
+        return `https://www.mlb.com/milb/schedule/rookie?date=${dateQ}`;
+      }
+      const citySlug = milbCitySlug(team);
+      return citySlug ? `https://www.milb.com/${citySlug}/schedule?date=${dateQ}` : "";
+    }
+
+    function restaurantUrlForSeries(s) {
+      const q = [s.venue || "", s.location || ""].filter(Boolean).join(", ");
+      if (!q) return "";
+      return `https://www.yelp.com/search?find_desc=restaurants&find_loc=${encodeURIComponent(q)}`;
+    }
+
+    function defaultSeasonContextForWatchAgent(agent) {
+      if (agent === "AR") return "summer";
+      if (agent === "JF") return "regular";
+      return activeSeasonContext;
+    }
+
+    function defaultSeasonContextForTab(tab) {
+      if (tab === "watch_list") return defaultSeasonContextForWatchAgent(activeWatchAgent);
+      return "regular";
+    }
+
+    function seasonContextButtonLabels() {
+      if (activeTab === "amateur") {
+        return { regular: "College Season", summer: "Summer Ball" };
+      }
+      return { regular: "High School Season", summer: "Summer Ball" };
+    }
+
+    function updateSeasonContextTabLabels() {
+      const labels = seasonContextButtonLabels();
+      const regularBtn = document.getElementById("seasonContextRegularBtn");
+      const summerBtn = document.getElementById("seasonContextSummerBtn");
+      if (regularBtn) regularBtn.textContent = labels.regular;
+      if (summerBtn) summerBtn.textContent = labels.summer;
+    }
+
+    function setSeasonContext(key) {
+      activeSeasonContext = key;
+      render();
+    }
+
+    function appendSeasonContextBar(container) {
+      if (!showSeasonContextTabs()) return;
+      const bar = el("div");
+      bar.className = "season-context-bar row";
+      const label = el("span", "Stats view:");
+      label.className = "season-context-label";
+      bar.appendChild(label);
+      const labels = seasonContextButtonLabels();
+      [
+        { key: "regular", label: labels.regular },
+        { key: "summer", label: labels.summer },
+      ].forEach(({ key, label: text }) => {
+        const btn = el("button", text);
+        if (activeSeasonContext === key) btn.classList.add("active");
+        btn.onclick = () => setSeasonContext(key);
+        bar.appendChild(btn);
+      });
+      container.appendChild(bar);
+    }
+
+    function rowHasSummerStats(r) {
+      const summerSeason = r.summer_season || {};
+      if (summerSeason && Object.keys(summerSeason).length) return true;
+      const summerLn = r.summer_last_night || {};
+      if (lastNightNonempty({ last_night: summerLn })) return true;
+      if (r.stats_context === "summer" && r.last_night && Object.keys(r.last_night).length) return true;
+      return false;
+    }
+
+    function summerSeasonForRow(r) {
+      const summerSeason = r.summer_season || {};
+      return summerSeason && Object.keys(summerSeason).length ? summerSeason : {};
+    }
+
+    function summerLastNightForRow(r) {
+      const summerLn = r.summer_last_night || {};
+      if (lastNightNonempty({ last_night: summerLn })) return summerLn;
+      if (r.stats_context === "summer" && lastNightNonempty({ last_night: r.last_night || {} })) {
+        return r.last_night || {};
+      }
+      return {};
+    }
+
+    function watchListIsStatsMode() {
+      const dynamic = (DATA && DATA.watch_list && DATA.watch_list[activeWatchAgent]) || null;
+      return (activeWatchAgent === "JF" || activeWatchAgent === "AR") && dynamic && dynamic.length;
+    }
+
+    function watchListUsesSummerOnly() {
+      return activeWatchAgent === "AR";
+    }
+
+    function showSeasonContextTabs() {
+      if (activeTab === "amateur" || activeTab === "high_school") return true;
+      if (activeTab === "watch_list" && watchListUsesSummerOnly()) return false;
+      return activeTab === "watch_list" && watchListIsStatsMode();
+    }
+
+    function mapWatchRowSummerStats(r) {
+      const summerSeason = summerSeasonForRow(r);
+      const summerLn = summerLastNightForRow(r);
+      const hasSummerSeason = summerSeason && Object.keys(summerSeason).length;
+      const hasSummerLn = lastNightNonempty({ last_night: summerLn });
+      const summerMtd =
+        r.summer_month_to_date && Object.keys(r.summer_month_to_date).length
+          ? r.summer_month_to_date
+          : r.stats_context === "summer"
+            ? r.month_to_date || {}
+            : {};
+      return {
+        ...r,
+        season: summerSeason,
+        last_night: summerLn,
+        month_to_date: summerMtd,
+        stats_unavailable_reason:
+          !hasSummerSeason && !hasSummerLn
+            ? (r.summer_stats_unavailable_reason || "Summer statistics not available")
+            : "",
+      };
+    }
+
+    function applySeasonContextForTab(rows, tab) {
+      if (!showSeasonContextTabs() || tab !== activeTab) return rows;
+      return applySeasonContext(rows, tab);
+    }
+
+    function applySeasonContext(rows, tab) {
+      if (tab === "watch_list" && watchListUsesSummerOnly()) {
+        return rows.map(mapWatchRowSummerStats);
+      }
+      if (activeSeasonContext === "summer") {
+        return rows.map((r) => {
+          const summerSeason = summerSeasonForRow(r);
+          const summerLn = summerLastNightForRow(r);
+          const hasSummerSeason = summerSeason && Object.keys(summerSeason).length;
+          const hasSummerLn = lastNightNonempty({ last_night: summerLn });
+          const summerMtd =
+            r.summer_month_to_date && Object.keys(r.summer_month_to_date).length
+              ? r.summer_month_to_date
+              : r.stats_context === "summer"
+                ? r.month_to_date || {}
+                : {};
+          return {
+            ...r,
+            season: summerSeason,
+            last_night: summerLn,
+            month_to_date: summerMtd,
+            stats_unavailable_reason:
+              !hasSummerSeason && !hasSummerLn
+                ? (r.summer_stats_unavailable_reason || "Summer statistics not available")
+                : "",
+          };
+        });
+      }
+      if (tab === "amateur") {
+        return rows.map((r) => {
+          if (r.stats_context !== "summer") return r;
+          return {
+            ...r,
+            current_team: r.organization || r.school_or_team || r.current_team,
+            team_level: "NCAA",
+            last_night: {},
+            month_to_date: {},
+            last_night_boxscore_url: "",
+          };
+        });
+      }
+      return rows;
+    }
+
+    function seasonSectionLabel(base) {
+      const summerView = activeSeasonContext === "summer" || watchListUsesSummerOnly();
+      if (summerView) {
+        if (base === "Last Night Stats") return "Summer Last Night";
+        if (base === "Season Stats") return "Summer Season Stats";
+      }
+      return base;
+    }
+
+    function baseCols(row, mobileMode = false) {
+      if (mobileMode) return [row.name || "", row.position || "", row.last_night_boxscore_url || ""];
+      const cols = [
+        row.name || "",
+        row.agent || "",
+        row.position || "",
+        row.team_level || "",
+        row.current_team || row.school_or_team || "",
+      ];
+      // MLB tab: hide organization column as requested.
+      if (activeTab !== "mlb") cols.splice(4, 0, row.organization || row.major_affiliate || "");
+      return cols;
+    }
+
+    function statForCol(row, defaultStatKey, col) {
+      const key = col && col.sourceStat ? col.sourceStat : defaultStatKey;
+      const st = row && row[key];
+      return st && typeof st === "object" ? st : {};
+    }
+
+    function normReportDate(s) {
+      const t = String(s || "").trim().replace(/\//g, "-");
+      if (t.length >= 10 && t[4] === "-" && t[7] === "-") return t.slice(0, 10);
+      return t;
+    }
+
+    function truthyStatVal(v) {
+      if (v === null || v === undefined) return false;
+      if (typeof v === "number") return v !== 0;
+      const s = String(v).trim().toLowerCase();
+      if (["", "nan", "none", "null", "0", "0.0"].includes(s)) return false;
+      return true;
+    }
+
+    function lastNightNonempty(row) {
+      const ln = row && row.last_night;
+      if (!ln || typeof ln !== "object" || !Object.keys(ln).length) return false;
+      for (const [k, v] of Object.entries(ln)) {
+        if (k === "summary" && v) return true;
+        if (k !== "summary" && truthyStatVal(v)) return true;
+      }
+      return false;
+    }
+
+    function lastNightPitcherLineIsIndividual(ln) {
+      if (!ln || typeof ln !== "object") return false;
+      if ("result" in ln && "runs_for" in ln && !("inningsPitched" in ln)) return false;
+      return true;
+    }
+
+    function lastNightHitterLineIsIndividual(ln) {
+      if (!ln || typeof ln !== "object") return false;
+      const keys = new Set(Object.keys(ln));
+      if (
+        keys.has("result") &&
+        keys.has("runs_for") &&
+        !keys.has("atBats") &&
+        !keys.has("plateAppearances")
+      )
+        return false;
+      return true;
+    }
+
+    /**
+     * Last Night tab only: keep the row, but blank last-night stats (and box link) unless
+     * row.last_night_date matches the dashboard last night and the line is a real player line.
+     */
+    function rowForLastNightSiteDisplay(row, reportIso) {
+      const rd = normReportDate(reportIso);
+      const rowD = normReportDate(row.last_night_date);
+      if (!rd || !rowD || rowD !== rd) {
+        return { ...row, last_night: {}, last_night_boxscore_url: "" };
+      }
+      if (!lastNightNonempty(row)) {
+        return { ...row, last_night: {}, last_night_boxscore_url: "" };
+      }
+      const ln = row.last_night || {};
+      if (row.is_pitcher && !lastNightPitcherLineIsIndividual(ln)) {
+        return { ...row, last_night: {}, last_night_boxscore_url: "" };
+      }
+      if (!row.is_pitcher && !lastNightHitterLineIsIndividual(ln)) {
+        return { ...row, last_night: {}, last_night_boxscore_url: "" };
+      }
+      return row;
+    }
+
+    function rowHasStatsForKey(r, statKey) {
+      if (statKey === "season") {
+        const st = r.season || {};
+        return Object.keys(st).some((k) => truthyStatVal(st[k]));
+      }
+      if (statKey === "last_night") return lastNightNonempty(r);
+      if (statKey === "month_to_date") {
+        const st = r.month_to_date || {};
+        return Object.keys(st).some((k) => truthyStatVal(st[k]));
+      }
+      return false;
+    }
+
+    function buildStatTable(rows, statKey, tbodyId, cols, panelKeyPrefix) {
+      const table = el("table");
+      table.className = "stats-table";
+      const thead = el("thead");
+      const hr = el("tr");
+      let baseHeaders = activeView === "mobile" ? BASE_HEADERS_MOBILE : BASE_HEADERS_DESKTOP;
+      if (activeView !== "mobile" && activeTab === "mlb") {
+        baseHeaders = BASE_HEADERS_DESKTOP.filter((h) => h !== "Organization");
+      }
+      const headers = [...baseHeaders, ...cols.map((c) => c.header)];
+      headers.forEach((h, i) => {
+        const th = el("th", h);
+        th.className = "sortable";
+        const colIdx = i;
+        th.onclick = () => sortTable(`${panelKeyPrefix}-${tbodyId}`, colIdx);
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tbody = el("tbody");
+      tbody.id = `tbody-${panelKeyPrefix}-${tbodyId}`;
+      const totalColumns = (activeView === "mobile" ? BASE_HEADERS_MOBILE.length : baseHeaders.length) + cols.length;
+      rows.forEach((r) => {
+        const tr = el("tr");
+        const baseVals = [
+          ...baseCols(r, activeView === "mobile"),
+          ...(activeView === "mobile" ? [] : [scheduleUrlForRow(r), r.last_night_boxscore_url || ""]),
+        ];
+        const statVals = cols.map((c) => formatStatCell(statForCol(r, statKey, c), c));
+        const hsUnavailable =
+          (["high_school", "amateur"].includes(activeTab) ||
+            (activeTab === "watch_list" && watchListIsStatsMode())) &&
+          statKey === "season" &&
+          String(r.stats_unavailable_reason || "").trim() &&
+          !rowHasStatsForKey(r, statKey);
+        if (hsUnavailable) {
+          const nameTd = tdWithValue(baseVals[0] || r.name || "");
+          nameTd.classList.add("text-left");
+          tr.appendChild(nameTd);
+          const td = el("td");
+          td.colSpan = Math.max(1, totalColumns - 1);
+          const msg = r.stats_unavailable_reason;
+          td.innerHTML = `<em>${r.name || "Player"}: ${msg}</em>`;
+          td.style.textAlign = "center";
+          tr.appendChild(td);
+        } else {
+          [...baseVals, ...statVals].forEach((v, i) => {
+            const td = tdWithValue(v);
+            if (i === 0) td.classList.add("text-left");
+            tr.appendChild(td);
+          });
+        }
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      return table;
+    }
+
+    function sortTable(fullId, colIdx) {
+      const tbody = document.getElementById(`tbody-${fullId}`);
+      if (!tbody) return;
+      const key = `${fullId}:${colIdx}`;
+      sortState[key] = !sortState[key];
+      const asc = sortState[key];
+      const trs = Array.from(tbody.querySelectorAll("tr"));
+      trs.sort((a, b) => {
+        const av = (a.children[colIdx]?.textContent || "").trim();
+        const bv = (b.children[colIdx]?.textContent || "").trim();
+        const an = parseFloat(av.replace(/^\.?/, "0."));
+        const bn = parseFloat(bv.replace(/^\.?/, "0."));
+        if (!Number.isNaN(an) && !Number.isNaN(bn) && av !== "" && bv !== "")
+          return asc ? an - bn : bn - an;
+        return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      trs.forEach((r) => tbody.appendChild(r));
+    }
+
+    function appendSummerSeasonSection(rows, statKey, target, panelKey, hitterCols, pitcherCols) {
+      if (showSeasonContextTabs() || activeTab !== "amateur" || statKey !== "season") return;
+      const summerRows = rows
+        .filter((r) => r.stats_context === "summer" && r.summer_season && Object.keys(r.summer_season).length)
+        .map((r) => ({ ...r, season: r.summer_season }));
+      if (!summerRows.length) return;
+      const summerHitters = summerRows.filter((r) => !r.is_pitcher);
+      const summerPitchers = summerRows.filter((r) => r.is_pitcher);
+      const summerWrap = el("div");
+      summerWrap.className = "stats-wrap";
+      summerWrap.style.marginTop = "1.5rem";
+      const summerTitle = el("h2", "Summer Ball Season");
+      summerTitle.className = "stats-section-title";
+      summerWrap.appendChild(summerTitle);
+      if (activeRole === "hitters" || activeRole === "all") {
+        if (summerHitters.length) {
+          if (activeRole === "all") {
+            const h2h = el("h2", "Hitters");
+            h2h.className = "stats-section-title";
+            summerWrap.appendChild(h2h);
+          }
+          summerWrap.appendChild(buildStatTable(summerHitters, "season", "sum-hit", hitterCols, panelKey));
+        }
+      }
+      if (activeRole === "pitchers" || activeRole === "all") {
+        if (summerPitchers.length) {
+          if (activeRole === "all") {
+            const h2p = el("h2", "Pitchers");
+            h2p.className = "stats-section-title";
+            summerWrap.appendChild(h2p);
+          }
+          summerWrap.appendChild(buildStatTable(summerPitchers, "season", "sum-pit", pitcherCols, panelKey));
+        }
+      }
+      target.appendChild(summerWrap);
+    }
+
+    function statColsForTab(isPitcher, statKey) {
+      if (statKey === "season" || statKey === "month_to_date" || statKey === "last_night") {
+        const map = isPitcher ? MOBILE_PITCHER_COLS_BY_TAB : MOBILE_HITTER_COLS_BY_TAB;
+        return map[statKey] || map.season;
+      }
+      return isPitcher ? PITCHER_COLS : HITTER_COLS;
+    }
+
+    function renderStatsTable(rows, statKey, target, panelKey) {
+      target.innerHTML = "";
+      const shell = el("div");
+      appendSeasonContextBar(shell);
+      const content = el("div");
+      shell.appendChild(content);
+      target.appendChild(shell);
+      const report = DATA && DATA.last_night_date ? String(DATA.last_night_date) : "";
+      const useRows =
+        statKey === "last_night" && report
+          ? rows.map((r) => rowForLastNightSiteDisplay(r, report))
+          : rows;
+      const hitters = useRows.filter((r) => !r.is_pitcher);
+      const pitchers = useRows.filter((r) => r.is_pitcher);
+      const wrap = el("div");
+      wrap.className = "stats-wrap";
+
+      const hitterCols =
+        activeView === "mobile"
+          ? MOBILE_HITTER_COLS_BY_TAB[statKey] || MOBILE_HITTER_COLS_BY_TAB.season
+          : statColsForTab(false, statKey);
+      const pitcherCols =
+        activeView === "mobile"
+          ? MOBILE_PITCHER_COLS_BY_TAB[statKey] || MOBILE_PITCHER_COLS_BY_TAB.season
+          : statColsForTab(true, statKey);
+
+      if (activeRole === "hitters") {
+        if (!hitters.length) {
+          content.appendChild(el("p", "No hitters in this view."));
+          return;
+        }
+        content.appendChild(buildStatTable(hitters, statKey, "hit", hitterCols, panelKey));
+        appendSummerSeasonSection(rows, statKey, content, panelKey, hitterCols, pitcherCols);
+        return;
+      }
+      if (activeRole === "pitchers") {
+        if (!pitchers.length) {
+          content.appendChild(el("p", "No pitchers in this view."));
+          return;
+        }
+        content.appendChild(buildStatTable(pitchers, statKey, "pit", pitcherCols, panelKey));
+        appendSummerSeasonSection(rows, statKey, content, panelKey, hitterCols, pitcherCols);
+        return;
+      }
+
+      /* All: hitters on top, pitchers on bottom */
+      if (hitters.length) {
+        const h2h = el("h2", "Hitters");
+        h2h.className = "stats-section-title";
+        wrap.appendChild(h2h);
+        wrap.appendChild(buildStatTable(hitters, statKey, "hit", hitterCols, panelKey));
+      }
+      if (pitchers.length) {
+        const h2 = el("h2", "Pitchers");
+        h2.className = "stats-section-title";
+        wrap.appendChild(h2);
+        wrap.appendChild(buildStatTable(pitchers, statKey, "pit", pitcherCols, panelKey));
+      }
+      if (!hitters.length && !pitchers.length) {
+        wrap.appendChild(el("p", "No clients in this view."));
+      }
+      content.appendChild(wrap);
+      appendSummerSeasonSection(rows, statKey, content, panelKey, hitterCols, pitcherCols);
+    }
+
+    function renderScheduleTable(rows, target, panelKey) {
+      const table = el("table");
+      table.className = "stats-table";
+      const thead = el("thead");
+      const hr = el("tr");
+      let headers = [
+        "Name",
+        "Agent Initials",
+        "Pos",
+        "Level",
+        "Organization",
+        "Current Team",
+        "Team Schedule",
+        "Opponent",
+        "Home/Away",
+        "Venue",
+        "Series Start",
+        "Series End",
+        "Location",
+        "Nearest Airport Code",
+        "Restaurants",
+      ];
+      if (activeTab === "mlb") headers = headers.filter((h) => h !== "Organization");
+      headers.forEach((h, i) => {
+        const th = el("th", h);
+        th.className = "sortable";
+        th.onclick = () => sortTable(`${panelKey}-sched`, i);
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tbody = el("tbody");
+      tbody.id = `tbody-${panelKey}-sched`;
+      const scheduleRows = [];
+      if (activeTab === "amateur") {
+        const grouped = new Map();
+        rows.forEach((r) => {
+          (r.upcoming_series || []).forEach((s) => {
+            const key = [
+              (r.current_team || r.school_or_team || "").toLowerCase(),
+              (s.opponent || "").toLowerCase(),
+              s.home_away || "",
+              s.venue || "",
+              s.start_date || "",
+              s.end_date || "",
+              s.location || "",
+            ].join("|");
+            if (!grouped.has(key)) {
+              grouped.set(key, { base: r, series: s, names: new Set() });
+            }
+            grouped.get(key).names.add(r.name || "");
+          });
+        });
+        grouped.forEach((g) => {
+          scheduleRows.push({
+            row: g.base,
+            series: g.series,
+            displayName: Array.from(g.names).filter(Boolean).sort().join(", "),
+          });
+        });
+      } else {
+        rows.forEach((r) => {
+          (r.upcoming_series || []).forEach((s) => {
+            scheduleRows.push({ row: r, series: s, displayName: r.name });
+          });
+        });
+      }
+      scheduleRows.forEach(({ row: r, series: s, displayName }) => {
+          const tr = el("tr");
+          const vals = [
+            displayName || r.name,
+            r.agent || "",
+            r.position || "",
+            r.team_level || "",
+            r.current_team,
+            scheduleUrlForRow(r),
+            s.opponent,
+            s.home_away,
+            s.venue,
+            s.start_date,
+            s.end_date,
+            s.location,
+            s.nearest_airport_code,
+            restaurantUrlForSeries(s),
+          ];
+          if (activeTab !== "mlb") vals.splice(4, 0, r.organization || r.major_affiliate || "");
+          vals.forEach((v, i) => {
+            const td = tdWithValue(v);
+            if (i === 0) td.classList.add("text-left");
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      target.innerHTML = "";
+      target.appendChild(table);
+    }
+
+    function rowsForTab(tab) {
+      if (!DATA) return [];
+      if (tab === "mlb") return (DATA.pro_clients || []).filter((r) => String(r.team_level || "").toUpperCase() === "MLB");
+      if (tab === "milb")
+        return (DATA.pro_clients || []).filter((r) => String(r.team_level || "").toUpperCase() !== "MLB");
+      if (tab === "amateur") return DATA.amateur_clients || [];
+      if (tab === "high_school") return DATA.high_school_clients || [];
+      return [];
+    }
+
+    function allowedMainTabs() {
+      if (!ACCESS_PROFILE) return ["mlb", "milb", "amateur", "high_school", "watch_list", "arbitration_tracker", "free_agency_tracker"];
+      if (ACCESS_PROFILE.key === "partner") return ["mlb", "milb"];
+      return ["mlb", "milb", "amateur", "high_school", "watch_list", "arbitration_tracker", "free_agency_tracker"];
+    }
+
+    function roleFilter(rows) {
+      if (activeRole === "pitchers") return rows.filter((r) => r.is_pitcher);
+      if (activeRole === "hitters") return rows.filter((r) => !r.is_pitcher);
+      return rows;
+    }
+
+    function renderWatchList(target) {
+      target.innerHTML = "";
+      const wrap = el("div");
+      wrap.className = "stats-wrap";
+      const controls = el("div");
+      controls.className = "row";
+      const label = el("strong", "Agent Initials:");
+      const select = document.createElement("select");
+      select.style.padding = "8px";
+      select.style.borderRadius = "6px";
+      select.style.border = "1px solid #ccc";
+      const agents = WATCH_LIST_AGENT_ORDER.filter((a) => Object.prototype.hasOwnProperty.call(WATCH_LIST_DATA, a));
+      if (!agents.includes(activeWatchAgent)) activeWatchAgent = agents[0] || "";
+      agents.forEach((a) => {
+        const opt = document.createElement("option");
+        opt.value = a;
+        opt.textContent = a;
+        if (a === activeWatchAgent) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.onchange = () => {
+        activeWatchAgent = select.value;
+        activeSeasonContext = defaultSeasonContextForWatchAgent(activeWatchAgent);
+        render();
+      };
+      controls.appendChild(label);
+      controls.appendChild(select);
+      wrap.appendChild(controls);
+      appendSeasonContextBar(wrap);
+
+      const dynamic = (DATA && DATA.watch_list && DATA.watch_list[activeWatchAgent]) || null;
+      const rows = dynamic && dynamic.length ? dynamic : (WATCH_LIST_DATA[activeWatchAgent] || []);
+      const isStatsMode = watchListIsStatsMode();
+      if (isStatsMode) {
+        // Match High School tab structure/format (same season + last-night hitter/pitcher tables).
+        const hsRows = applySeasonContext(rows, "watch_list").map((r) => {
+          const pos = String(r.position || "");
+          const isPitcher =
+            typeof r.is_pitcher === "boolean"
+              ? r.is_pitcher
+              : /\b(RHP|LHP|SP|RP|P)\b/i.test(pos);
+          const teamLabel = r.summer_team || r.school || r.program || "";
+          return {
+            name: r.name || "",
+            agent: r.agent || activeWatchAgent,
+            position: pos || (isPitcher ? "P" : "H"),
+            team_level: "HS",
+            organization: "",
+            current_team: teamLabel,
+            school_or_team: teamLabel,
+            last_night_boxscore_url: r.stats_url || "",
+            is_pitcher: isPitcher,
+            season: r.season || {},
+            month_to_date: r.month_to_date || {},
+            last_night: r.last_night || {},
+            last_night_date: r.last_night_date || (DATA && DATA.last_night_date) || "",
+            stats_unavailable_reason: r.stats_unavailable_reason || "",
+          };
+        });
+        const hsLike = el("div");
+        hsLike.className = "stats-wrap";
+        const hitters = hsRows.filter((r) => !r.is_pitcher);
+        const pitchers = hsRows.filter((r) => r.is_pitcher);
+        const reportLn = DATA && DATA.last_night_date ? String(DATA.last_night_date) : "";
+        const hittersLn = reportLn ? hitters.map((r) => rowForLastNightSiteDisplay(r, reportLn)) : hitters;
+        const pitchersLn = reportLn ? pitchers.map((r) => rowForLastNightSiteDisplay(r, reportLn)) : pitchers;
+        if (hitters.length || pitchers.length) {
+          const ln = el("h2", seasonSectionLabel("Last Night Stats"));
+          ln.className = "stats-section-title";
+          hsLike.appendChild(ln);
+          if (hitters.length) {
+            const h = el("h2", "Hitters");
+            h.className = "stats-section-title";
+            hsLike.appendChild(h);
+            hsLike.appendChild(buildStatTable(hittersLn, "last_night", "watch-jf-ln-hit", HITTER_COLS, "watch-jf"));
+          }
+          if (pitchers.length) {
+            const p = el("h2", "Pitchers");
+            p.className = "stats-section-title";
+            hsLike.appendChild(p);
+            hsLike.appendChild(buildStatTable(pitchersLn, "last_night", "watch-jf-ln-pit", PITCHER_COLS, "watch-jf"));
+          }
+        }
+        const seasonHdr = el("h2", seasonSectionLabel("Season Stats"));
+        seasonHdr.className = "stats-section-title";
+        hsLike.appendChild(seasonHdr);
+        if (hitters.length) {
+          const h = el("h2", "Hitters");
+          h.className = "stats-section-title";
+          hsLike.appendChild(h);
+          hsLike.appendChild(buildStatTable(hitters, "season", "watch-jf-hit", HITTER_COLS, "watch-jf"));
+        }
+        if (pitchers.length) {
+          const p = el("h2", "Pitchers");
+          p.className = "stats-section-title";
+          hsLike.appendChild(p);
+          hsLike.appendChild(buildStatTable(pitchers, "season", "watch-jf-pit", PITCHER_COLS, "watch-jf"));
+        }
+        if (!hitters.length && !pitchers.length) hsLike.appendChild(el("p", "No watch list stats available."));
+        wrap.appendChild(hsLike);
+      } else {
+        const table = el("table");
+        table.className = "stats-table";
+        const thead = el("thead");
+        const hr = el("tr");
+        ["Agent", "Name", "Pos", "Grad Year", "School", "Commitment"].forEach((h) => hr.appendChild(el("th", h)));
+        thead.appendChild(hr);
+        table.appendChild(thead);
+        const tbody = el("tbody");
+        rows.forEach((r) => {
+          const tr = el("tr");
+          [r.agent || activeWatchAgent, r.name, r.position, r.grad_year, r.school, r.commit || ""].forEach((v, i) => {
+            const td = tdWithValue(v);
+            if (i === 1 || i === 4 || i === 5) td.classList.add("text-left");
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+      }
+      target.appendChild(wrap);
+    }
+
+    function trackerPositionFilterForPlayer(nameNorm) {
+      if (nameNorm === "bryan woo" || nameNorm === "kris bubic") return new Set(["SP"]);
+      if (nameNorm === "lucas erceg" || nameNorm === "brock burke") return new Set(["RP"]);
+      if (
+        nameNorm === "james outman" ||
+        nameNorm === "riley greene" ||
+        nameNorm === "matt vierling" ||
+        nameNorm === "kyle tucker" ||
+        nameNorm === "franmil reyes"
+      ) {
+        return new Set(["LF", "RF", "CF", "OF"]);
+      }
+      if (nameNorm === "ryan mountcastle") return new Set(["1B"]);
+      return new Set();
+    }
+
+    function trackerMlsYear(mls) {
+      const n = Number(mls);
+      return Number.isNaN(n) ? null : Math.floor(n);
+    }
+
+    function trackerMlsFilterYear(nameNorm, selectedRow) {
+      if (
+        nameNorm === "riley greene" ||
+        nameNorm === "matt vierling" ||
+        nameNorm === "james outman" ||
+        nameNorm === "kyle tucker" ||
+        nameNorm === "franmil reyes" ||
+        nameNorm === "ryan mountcastle"
+      ) {
+        return trackerMlsYear(selectedRow?.mls);
+      }
+      return null;
+    }
+
+    function trackerYearOptions(compare, defaults) {
+      const years = new Set();
+      (compare || []).forEach((r) => {
+        Object.keys(r.stats_by_year || {}).forEach((y) => {
+          if (/^\d{4}$/.test(y)) years.add(y);
+        });
+      });
+      if (!years.size) return defaults;
+      const sorted = [...years].sort((a, b) => Number(b) - Number(a));
+      return [...sorted, "career"];
+    }
+
+    function trackerDisplayName(row) {
+      if (!row) return "";
+      const note = row.comp_note ? ` (${row.comp_note})` : "";
+      return `${row.name || ""}${note}`;
+    }
+
+    function trackerStatsForYear(row, yearSel) {
+      if (!row) return {};
+      if (yearSel === "career") return row.stats_career || {};
+      const by = row.stats_by_year || {};
+      const key = String(yearSel);
+      return by[key] || {};
+    }
+
+    function trackerStatLabel(k) {
+      const map = {
+        inningsPitched: "IP",
+        wins: "W",
+        saves: "SV",
+        hits: "H",
+        runs: "R",
+        earnedRuns: "ER",
+        baseOnBalls: "BB",
+        strikeOuts: "K",
+        homeRuns: "HR",
+        gamesStarted: "GS",
+        atBats: "AB",
+        rbi: "RBI",
+        doubles: "2B",
+        stolenBases: "SB",
+        obp: "OBP",
+        ip: "IP",
+        w: "W",
+        k: "K",
+        bb: "BB",
+        qs: "QS",
+        bb_pct: "BB%",
+        k_pct: "K%",
+        whip: "WHIP",
+        era: "ERA",
+        war: "WAR",
+        hr: "HR",
+        sb: "SB",
+        avg: "AVG",
+        slg: "SLG",
+        ops: "OPS",
+        games_started: "GS",
+      };
+      return map[k] || k;
+    }
+
+    function trackerRoleFromSelected(nameNorm) {
+      if (
+        nameNorm === "james outman" ||
+        nameNorm === "riley greene" ||
+        nameNorm === "matt vierling" ||
+        nameNorm === "kyle tucker" ||
+        nameNorm === "franmil reyes" ||
+        nameNorm === "ryan mountcastle"
+      ) {
+        return "hitter";
+      }
+      return "pitcher";
+    }
+
+    const TRACKER_PITCHER_COLS = [
+      { keys: ["inningsPitched", "ip"], header: "IP", kind: "ip" },
+      { keys: ["wins", "w"], header: "W", kind: "int" },
+      { keys: ["saves", "sv"], header: "SV", kind: "int" },
+      { keys: ["hits"], header: "H", kind: "int" },
+      { keys: ["runs"], header: "R", kind: "int" },
+      { keys: ["earnedRuns"], header: "ER", kind: "int" },
+      { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+      { keys: ["strikeOuts", "k"], header: "K", kind: "int" },
+      { keys: ["homeRuns", "hr"], header: "HR", kind: "int" },
+      { keys: ["qs"], header: "QS", kind: "int" },
+      { keys: ["bb_pct"], header: "BB%", kind: "era" },
+      { keys: ["k_pct"], header: "K%", kind: "era" },
+      { keys: ["whip"], header: "WHIP", kind: "era" },
+      { keys: ["era"], header: "ERA", kind: "era" },
+      { keys: ["war"], header: "WAR", kind: "era" },
+    ];
+
+    const TRACKER_HITTER_COLS = [
+      { keys: ["atBats"], header: "AB", kind: "int" },
+      { keys: ["runs"], header: "R", kind: "int" },
+      { keys: ["hits"], header: "H", kind: "int" },
+      { keys: ["rbi"], header: "RBI", kind: "int" },
+      { keys: ["baseOnBalls", "bb"], header: "BB", kind: "int" },
+      { keys: ["homeRuns", "hr"], header: "HR", kind: "int" },
+      { keys: ["doubles"], header: "2B", kind: "int" },
+      { keys: ["stolenBases", "sb"], header: "SB", kind: "int" },
+      { keys: ["strikeOuts", "k"], header: "K", kind: "int" },
+      { keys: ["gamesStarted", "games_started"], header: "GS", kind: "int" },
+      { keys: ["avg"], header: "AVG", kind: "avg" },
+      { keys: ["obp"], header: "OBP", kind: "avg" },
+      { keys: ["slg"], header: "SLG", kind: "avg" },
+      { keys: ["ops"], header: "OPS", kind: "ops" },
+      { keys: ["bb_pct"], header: "BB%", kind: "era" },
+      { keys: ["k_pct"], header: "K%", kind: "era" },
+      { keys: ["war"], header: "WAR", kind: "era" },
+    ];
+
+    function renderTrackerTable(target, trackerKey) {
+      target.innerHTML = "";
+      const data = DATA && DATA[trackerKey];
+      const rows = (data && data.rows) || [];
+      const pinned = (data && data.pinned) || [];
+      const isArb = trackerKey === "arbitration_tracker";
+      const pinnedNames = isArb
+        ? ["Lucas Erceg", "Bryan Woo", "James Outman", "Riley Greene", "Matt Vierling", "Kyle Tucker", "Franmil Reyes"]
+        : ["Brock Burke", "Kris Bubic", "Ryan Mountcastle"];
+      let activePlayer = isArb ? activeArbPlayer : activeFaPlayer;
+      let activeYear = isArb ? activeArbYear : activeFaYear;
+      const defaultYearOptions = (data && data.year_options) || [String(new Date().getFullYear()), String(new Date().getFullYear() - 1), String(new Date().getFullYear() - 2), "career"];
+
+      if (!pinnedNames.includes(activePlayer)) activePlayer = pinnedNames[0];
+
+      const selectedNorm = String(activePlayer || "").toLowerCase();
+      const selectedPinned = pinned.find((r) => String(r.name || "").toLowerCase() === selectedNorm);
+      const posAllow = trackerPositionFilterForPlayer(selectedNorm);
+      const mlsYear = trackerMlsFilterYear(selectedNorm, selectedPinned);
+      const compare = rows.filter((r) => {
+        if (!r || !r.name) return false;
+        if (String(r.name).toLowerCase() === selectedNorm) return true;
+        if (posAllow.size) {
+          const pos = String(r.primary_position || "").toUpperCase();
+          if (!posAllow.has(pos)) return false;
+        }
+        if (mlsYear !== null) {
+          const ry = trackerMlsYear(r.mls);
+          if (ry !== mlsYear) return false;
+        }
+        return true;
+      });
+      const yearOptions = trackerYearOptions(compare, defaultYearOptions);
+
+      if (!yearOptions.includes(activeYear)) activeYear = yearOptions[0];
+      if (isArb) {
+        activeArbPlayer = activePlayer;
+        activeArbYear = activeYear;
+      } else {
+        activeFaPlayer = activePlayer;
+        activeFaYear = activeYear;
+      }
+
+      const controls = el("div");
+      controls.className = "row";
+      const pLbl = el("strong", "Player:");
+      const pSel = document.createElement("select");
+      pSel.style.padding = "8px";
+      pSel.style.borderRadius = "6px";
+      pSel.style.border = "1px solid #ccc";
+      pinnedNames.forEach((nm) => {
+        const opt = document.createElement("option");
+        opt.value = nm;
+        const pinRow = pinned.find((r) => String(r.name || "") === nm);
+        opt.textContent = pinRow?.comp_note ? `${nm} (${pinRow.comp_note})` : nm;
+        if (nm === activePlayer) opt.selected = true;
+        pSel.appendChild(opt);
+      });
+      pSel.onchange = () => {
+        if (isArb) activeArbPlayer = pSel.value;
+        else activeFaPlayer = pSel.value;
+        renderTrackerTable(target, trackerKey);
+      };
+      const yLbl = el("strong", "Stats Year:");
+      const ySel = document.createElement("select");
+      ySel.style.padding = "8px";
+      ySel.style.borderRadius = "6px";
+      ySel.style.border = "1px solid #ccc";
+      yearOptions.forEach((yy) => {
+        const opt = document.createElement("option");
+        opt.value = yy;
+        opt.textContent = yy === "career" ? "Career To Date" : String(yy);
+        if (yy === activeYear) opt.selected = true;
+        ySel.appendChild(opt);
+      });
+      ySel.onchange = () => {
+        if (isArb) activeArbYear = ySel.value;
+        else activeFaYear = ySel.value;
+        renderTrackerTable(target, trackerKey);
+      };
+      controls.appendChild(pLbl);
+      controls.appendChild(pSel);
+      controls.appendChild(yLbl);
+      controls.appendChild(ySel);
+      target.appendChild(controls);
+
+      if (selectedPinned) {
+        const card = el("div");
+        card.style.background = "#fff";
+        card.style.border = "1px solid #d0d0d0";
+        card.style.borderRadius = "8px";
+        card.style.padding = "10px";
+        card.style.marginBottom = "10px";
+        const stats = trackerStatsForYear(selectedPinned, activeYear);
+        const statsEntries = Object.entries(stats || {}).filter(([, v]) => v !== null && v !== undefined && v !== "");
+        card.appendChild(el("strong", `${selectedPinned.name} - ${activeYear === "career" ? "Career To Date" : activeYear}`));
+        card.appendChild(el("div", `Primary Pos: ${selectedPinned.primary_position || ""} | ERA: ${stats.era ?? ""} | WHIP: ${stats.whip ?? ""} | WAR: ${stats.war ?? ""}`));
+        card.appendChild(el("div", `Awards: ${(selectedPinned.awards || []).join("; ")} | Votes: ${(selectedPinned.award_votes || []).join("; ")}`));
+        card.appendChild(el("div", `IL Stints (sheet/live): ${selectedPinned.il_stints_sheet || "0"} / ${selectedPinned.il_stints_live || 0} | Broken Service: ${selectedPinned.broken_service || "No"}`));
+        if (statsEntries.length) {
+          card.appendChild(el("div", statsEntries.map(([k, v]) => `${k}: ${v}`).join(" | ")));
+        }
+        target.appendChild(card);
+      }
+
+      const selectedStats = trackerStatsForYear(selectedPinned || {}, activeYear) || {};
+      const trackerRole = trackerRoleFromSelected(selectedNorm);
+      const trackerCols = trackerRole === "hitter" ? TRACKER_HITTER_COLS : TRACKER_PITCHER_COLS;
+      const table = el("table");
+      table.className = "stats-table";
+      const thead = el("thead");
+      const hr = el("tr");
+      const headers = [
+        "Name",
+        "Pos",
+        "Age",
+        "Debut",
+        "Service Time Entering 2026",
+        "Awards",
+        "Award Votes",
+        "IL (sheet)",
+        "Live IL",
+        "Broken Service",
+        ...trackerCols.map((c) => c.header),
+      ];
+      headers.forEach((h) => hr.appendChild(el("th", h)));
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tbody = el("tbody");
+      if (selectedPinned) {
+        const trPinned = el("tr");
+        const ps = trackerStatsForYear(selectedPinned, activeYear);
+        [
+          selectedPinned.name || "",
+          selectedPinned.primary_position || "",
+          selectedPinned.age || "",
+          selectedPinned.debut_year || "",
+          selectedPinned.mls || "",
+          (selectedPinned.awards || []).join("; "),
+          (selectedPinned.award_votes || []).join("; "),
+          selectedPinned.il_stints_sheet || "",
+          selectedPinned.il_stints_live || 0,
+          selectedPinned.broken_service || "No",
+          ...trackerCols.map((c) => formatStatCell(ps, c)),
+        ].forEach((v, i) => {
+          const td = tdWithValue(v);
+          if (i === 0) td.classList.add("text-left");
+          trPinned.appendChild(td);
+        });
+        tbody.appendChild(trPinned);
+      }
+      compare.forEach((r) => {
+        if (selectedPinned && String(r.name || "").toLowerCase() === String(selectedPinned.name || "").toLowerCase()) return;
+        const tr = el("tr");
+        const stats = trackerStatsForYear(r, activeYear);
+        [
+          trackerDisplayName(r),
+          r.primary_position || "",
+          r.age || "",
+          r.debut_year || "",
+          r.mls || "",
+          (r.awards || []).join("; "),
+          (r.award_votes || []).join("; "),
+          r.il_stints_sheet || "",
+          r.il_stints_live || 0,
+          r.broken_service || "No",
+          ...trackerCols.map((c) => formatStatCell(stats, c)),
+        ].forEach((v, i) => {
+          const td = tdWithValue(v);
+          if (i === 0) td.classList.add("text-left");
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      target.appendChild(table);
+    }
+
+    function render() {
+      if (!DATA) return;
+      document.getElementById("meta").textContent = `Generated: ${DATA.generated_at}`;
+      const d = (DATA.last_night_date || "").split("-");
+      const md = d.length === 3 ? `${Number(d[1])}/${Number(d[2])}` : DATA.last_night_date;
+      document.getElementById("lastNightLabel").textContent = `LAST NIGHT DATE: ${md}`;
+      const showSchedule = !(activeView === "mobile");
+      const isCustomTab = ["watch_list", "arbitration_tracker", "free_agency_tracker"].includes(activeTab);
+      document.getElementById("subTabs").style.display = isCustomTab ? "none" : "";
+      document.getElementById("seasonContextTabs").style.display = showSeasonContextTabs() ? "" : "none";
+      updateSeasonContextTabLabels();
+      document.getElementById("roleTabs").style.display = (activeView === "mobile" || isCustomTab) ? "none" : "";
+      document.querySelectorAll("#subTabs button").forEach((b) => {
+        if (b.dataset.subtab === "schedule") b.style.display = showSchedule ? "" : "none";
+        b.classList.toggle("active", b.dataset.subtab === activeSubtab);
+      });
+      document.querySelectorAll("#seasonContextTabs button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.seasonContext === activeSeasonContext);
+      });
+      if (!showSchedule && activeSubtab === "schedule") activeSubtab = "last_night";
+
+      const allowed = new Set(allowedMainTabs());
+      document.querySelectorAll("#mainTabs button").forEach((b) => {
+        b.style.display = allowed.has(b.dataset.tab) ? "" : "none";
+      });
+      if (!allowed.has(activeTab)) activeTab = "mlb";
+
+      ["mlb", "milb", "amateur", "high_school", "watch_list", "arbitration_tracker", "free_agency_tracker"].forEach((t) => {
+        const panel = document.getElementById(`panel-${t}`);
+        if (!allowed.has(t)) {
+          panel.classList.remove("active");
+          panel.innerHTML = "";
+          return;
+        }
+        if (t === "watch_list") {
+          renderWatchList(panel);
+          return;
+        }
+        if (t === "arbitration_tracker") {
+          renderTrackerTable(panel, "arbitration_tracker");
+          return;
+        }
+        if (t === "free_agency_tracker") {
+          renderTrackerTable(panel, "free_agency_tracker");
+          return;
+        }
+        const baseRows = rowsForTab(t);
+        const rows = roleFilter(applySeasonContextForTab(baseRows, t));
+        const panelKey = `${t}-${activeSubtab}-${activeRole}`;
+        if (activeSubtab === "schedule") renderScheduleTable(rows, panel, panelKey);
+        else renderStatsTable(rows, activeSubtab, panel, panelKey);
+      });
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      document.getElementById(`panel-${activeTab}`).classList.add("active");
+    }
+
+    function wireTabs() {
+      document.querySelectorAll("#viewTabs button").forEach((b) => {
+        b.onclick = () => {
+          activeView = b.dataset.view;
+          document.querySelectorAll("#viewTabs button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          render();
+        };
+      });
+      document.querySelectorAll("#mainTabs button").forEach((b) => {
+        b.onclick = () => {
+          activeTab = b.dataset.tab;
+          activeSeasonContext = defaultSeasonContextForTab(activeTab);
+          document.querySelectorAll("#mainTabs button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          render();
+        };
+      });
+      document.querySelectorAll("#subTabs button").forEach((b) => {
+        b.onclick = () => {
+          activeSubtab = b.dataset.subtab;
+          document.querySelectorAll("#subTabs button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          render();
+        };
+      });
+      document.querySelectorAll("#seasonContextTabs button").forEach((b) => {
+        b.onclick = () => {
+          activeSeasonContext = b.dataset.seasonContext;
+          document.querySelectorAll("#seasonContextTabs button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          render();
+        };
+      });
+      document.querySelectorAll("#roleTabs button").forEach((b) => {
+        b.onclick = () => {
+          activeRole = b.dataset.role;
+          document.querySelectorAll("#roleTabs button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          render();
+        };
+      });
+    }
+
+    function authenticateUser() {
+      for (let i = 0; i < 4; i += 1) {
+        const pw = window.prompt("Enter Apex access password");
+        if (pw === null) return false;
+        const profile = PASSWORD_PROFILES[pw.trim()];
+        if (profile) {
+          ACCESS_PROFILE = profile;
+          return true;
+        }
+        window.alert("Invalid password.");
+      }
+      return false;
+    }
+
+    function locationLooksLikeEugeneOregon(place) {
+      const p = String(place || "").trim().toLowerCase();
+      if (!p) return false;
+      return (
+        /\beugene,?\s*(or|oregon)\b/.test(p) || /\buniv(?:ersity)?\s+of\s+oregon\b/.test(p)
+      );
+    }
+
+    function geocodedEugeneOregon(geo) {
+      if (!geo) return false;
+      const city = geo.city || "";
+      const st = geo.state || "";
+      const usa = geo.country.includes("united states") || geo.country === "usa" || geo.country === "us";
+      if (!(city === "eugene" && usa && (st === "oregon" || st === "or"))) return false;
+      return true;
+    }
+
+    function profileAllowsSeries(profileKey, text, geo) {
+      const rule = PROFILE_RULES[profileKey] || {};
+      if (rule.teams && rule.teams.some((k) => text.includes(k))) return true;
+      if (rule.places && rule.places.some((k) => text.includes(k))) return true;
+      if (rule.states && geo && geo.state && rule.states.some((s) => geo.state.includes(s))) return true;
+      return false;
+    }
+
+    async function buildNearbySeriesRows(center) {
+      const includeAmateur = !ACCESS_PROFILE || ACCESS_PROFILE.key !== "partner";
+      const allRows = includeAmateur
+        ? [...(DATA.pro_clients || []), ...(DATA.amateur_clients || [])]
+        : [...(DATA.pro_clients || [])];
+      const out = [];
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const candidates = [];
+      const places = new Set();
+      for (const r of allRows) {
+        for (const s of r.upcoming_series || []) {
+          const ds = String(s.start_date || "");
+          const dt = ds ? new Date(`${ds}T00:00:00`) : null;
+          if (!dt || Number.isNaN(dt.getTime())) continue;
+          const days = Math.floor((dt - now) / (1000 * 60 * 60 * 24));
+          if (days < 0 || days > 21) continue;
+          const place = `${s.location || ""}`.trim();
+          if (place) places.add(place);
+          candidates.push({
+            row: r,
+            series: s,
+            days,
+            place,
+            text: `${r.current_team || ""} ${s.opponent || ""} ${s.location || ""} ${s.venue || ""}`.toLowerCase(),
+          });
+        }
+      }
+
+      const geos = new Map();
+      await Promise.all(
+        Array.from(places).map(async (p) => {
+          geos.set(p, await geocodeLocation(p));
+        })
+      );
+
+      const pkey = (ACCESS_PROFILE && ACCESS_PROFILE.key) || "";
+      for (const c of candidates) {
+        const geo = geos.get(c.place) || null;
+        if (pkey === "midwest" && (locationLooksLikeEugeneOregon(c.place) || geocodedEugeneOregon(geo))) continue;
+        if (!profileAllowsSeries(pkey, c.text, geo)) continue;
+        // Keep as safeguard; location should be nearby profile hub.
+        if (center && geo && haversineMiles(center, geo) > 100) continue;
+        out.push({
+            week: c.days <= 7 ? "Week 1 (0-7 days)" : c.days <= 14 ? "Week 2 (8-14 days)" : "Week 3 (15-21 days)",
+            name: c.row.name,
+            team: c.row.current_team || c.row.school_or_team || "",
+            opponent: c.series.opponent || "",
+            location: `${c.series.location || ""}${c.series.venue ? ` (${c.series.venue})` : ""}`,
+            dates: `${c.series.start_date || ""}${c.series.end_date && c.series.end_date !== c.series.start_date ? ` to ${c.series.end_date}` : ""}`,
+            restaurants: restaurantUrlForSeries(c.series),
+          });
+      }
+      out.sort((a, b) => a.dates.localeCompare(b.dates));
+      return out;
+    }
+
+    function showNearbyModal(rows, loading = false) {
+      const overlay = el("div");
+      overlay.className = "overlay";
+      overlay.id = "nearbySeriesOverlay";
+      const modal = el("div");
+      modal.className = "modal";
+      const head = el("div");
+      head.className = "modal-head";
+      head.appendChild(el("h2", "Nearby Player Series (next 21 days)"));
+      const close = el("button", "X");
+      close.className = "modal-close";
+      close.onclick = () => overlay.remove();
+      head.appendChild(close);
+      modal.appendChild(head);
+      if (loading) {
+        modal.appendChild(el("p", "Loading nearby series..."));
+      } else if (!rows.length) {
+        modal.appendChild(el("p", "No upcoming series within 100 miles for your location profile."));
+      } else {
+        const groups = ["Week 1 (0-7 days)", "Week 2 (8-14 days)", "Week 3 (15-21 days)"];
+        groups.forEach((g) => {
+          const gRows = rows.filter((r) => r.week === g);
+          if (!gRows.length) return;
+          modal.appendChild(el("h3", g));
+          const t = el("table");
+          const h = el("tr");
+          ["Player", "Team", "Opponent", "Location", "Dates", "Restaurants"].forEach((x) => h.appendChild(el("th", x)));
+          t.appendChild(h);
+          gRows.forEach((r) => {
+            const tr = el("tr");
+            [r.name, r.team, r.opponent, r.location, r.dates, r.restaurants].forEach((x) => tr.appendChild(tdWithValue(x)));
+            t.appendChild(tr);
+          });
+          modal.appendChild(t);
+        });
+      }
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+    }
+
+    async function load() {
+      if (!authenticateUser()) {
+        document.body.innerHTML = "<h2>Access cancelled.</h2>";
+        return;
+      }
+      try {
+        const r = await fetch("/api/data");
+        if (!r.ok) throw new Error(`api ${r.status}`);
+        DATA = await r.json();
+      } catch (_) {
+        const r2 = await fetch(`./apex_dashboard_data.json?ts=${Date.now()}`);
+        if (!r2.ok) throw new Error(`json ${r2.status}`);
+        DATA = await r2.json();
+      }
+      wireTabs();
+      render();
+      if (ACCESS_PROFILE && ACCESS_PROFILE.center) {
+        showNearbyModal([], true);
+        const rows = await buildNearbySeriesRows(ACCESS_PROFILE.center);
+        const existing = document.getElementById("nearbySeriesOverlay");
+        if (existing) existing.remove();
+        showNearbyModal(rows);
+      }
+    }
+
+    load().catch((err) => {
+      document.body.appendChild(el("pre", String(err)));
+    });
+  </script>
+</body>
+</html>

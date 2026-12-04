@@ -1,0 +1,47 @@
+# Python / Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+.pytest_cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Vercel & temp
+.vercel/
+*.tmp
+
+# Model weights
+*.pt
+*.task
+*.onnx
+*.tflite
+
+# Video / large media
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.parquet
+
+# Pipeline runs, media, caches
+runs/
+media/
+data/tracks/
+data/synergy_inbox/
+command-tracking/data/
+cv/preflight/runs/
+.pw-browsers/
+*.log

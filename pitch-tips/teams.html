@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Organization Coverage — Preflight Computer Vision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;650;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css?v=20260901p11" />
+      <script src="js/auth.js?v=20261027cpbl1"></script>
+  </head>
+  <body data-page="teams">
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="index.html">
+          <strong>Preflight</strong>
+          <em>Computer Vision</em>
+        </a>
+    <nav class="nav">
+      <a href="index.html">Overview</a>
+      <a href="lite.html"><span class="badge hot" style="font-size:0.68rem; margin-right:0.25rem;">Lite</span> Showcase</a>
+      <a href="teams.html" aria-current="page">Coverage Board</a>
+      <a href="board.html">Ranked Leads</a>
+      <a href="pricing.html">Pricing &amp; Access</a>
+      <a href="progress.html">Live scale</a>
+      <a href="label.html">Label</a>
+      <a href="methodology.html">System</a>
+      <a href="analysis.html">Evaluation</a>
+    </nav>
+      </header>
+
+      <section class="section">
+        <div class="eyebrow">MLB Organization Layer · 2026 Computer Vision Tracking</div>
+        <h2>NL West &amp; Multi-League Organization Coverage Board</h2>
+        <p class="lede">
+          <strong>Current Completed Coverage:</strong> 100% of all NL West pitching staffs &amp; rotation arms completed and modeled.<br />
+          <strong>Full Pipeline Capabilities:</strong> Full-scale pipeline capabilities to track and model your entire respective league—MLB (all 30 clubs), NCAA Division I College Baseball, NPB (Japan), KBO (Korea), CPBL (Taiwan), Mexico (LMB), and Winter Leagues directly from Synergy, TrackMan, or stadium video feeds.
+        </p>
+
+        <div class="coverage-stats-ribbon">
+          <div class="coverage-stat-card">
+            <div class="val good">5 / 5</div>
+            <div class="lbl">NL West Clubs Active</div>
+          </div>
+          <div class="coverage-stat-card">
+            <div class="val">64</div>
+            <div class="lbl">Starters &amp; Relievers</div>
+          </div>
+          <div class="coverage-stat-card">
+            <div class="val">10</div>
+            <div class="lbl">Catchers Modeled</div>
+          </div>
+          <div class="coverage-stat-card">
+            <div class="val">240+</div>
+            <div class="lbl">Movement Indicators</div>
+          </div>
+          <div class="coverage-stat-card">
+            <div class="val good">100%</div>
+            <div class="lbl">NL West CV Modeled</div>
+          </div>
+        </div>
+
+        <div class="coverage-filter-bar">
+          <button type="button" class="filter-btn active" data-filter="nlwest">NL West Focus (5 Clubs)</button>
+          <button type="button" class="filter-btn" data-filter="all">All Organizations (12)</button>
+          <button type="button" class="filter-btn" data-filter="ncaa">NCAA 🎓 (College D1)</button>
+          <button type="button" class="filter-btn" data-filter="npb">NPB 🇯🇵 (Japan)</button>
+          <button type="button" class="filter-btn" data-filter="kbo">KBO 🇰🇷 (Korea)</button>
+          <a class="filter-btn" href="cpbl.html" data-filter="cpbl" title="Open CPBL portal">CPBL 🇹🇼 (Taiwan)</a>
+          <button type="button" class="filter-btn" data-filter="lmb">LMB 🇲🇽 (Mexico)</button>
+        </div>
+
+        <div id="team-grid" class="coverage-cards-grid"></div>
+        <p id="boot-fail" class="note" hidden>Unable to load coverage data.</p>
+      </section>
+
+      <section class="section">
+        <div class="eyebrow">Division Matrix</div>
+        <h2>NL West Side-by-Side Coverage Matrix</h2>
+        <p class="lede">
+          Cross-club comparison of tracked pitching depth, catcher batteries, modeled delivery samples, and surfaced mechanical variance indicators.
+        </p>
+        <div id="matrix-container"></div>
+      </section>
+
+      <footer class="footer">
+        <strong>Colby Morris · Preflight Computer Vision</strong>
+        <span>MLB Organization Tracking Coverage.</span>
+      </footer>
+    </div>
+    <script src="js/app.js?v=20260910nopc1"></script>
+  </body>
+</html>

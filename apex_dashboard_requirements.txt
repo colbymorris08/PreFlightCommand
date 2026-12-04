@@ -1,0 +1,9 @@
+flask
+apscheduler
+pandas
+openpyxl
+requests
+fpdf2
+lxml
+html5lib
+pycryptodome
